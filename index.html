@@ -222,6 +222,13 @@ td:first-child,th:first-child{white-space:nowrap}
 body.dg,body.dg *{cursor:grabbing!important;user-select:none!important}
 .tw .tc{border-bottom:1px solid rgba(255,255,255,.14)}
 :root[data-theme="light"] .tw .tc{border-bottom:1.5px solid var(--tl)}
+
+.soon{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:6px;padding:70px 20px;border:1px dashed var(--ln);border-radius:18px;color:var(--mu)}
+.soon svg{color:var(--ac2);margin-bottom:8px;opacity:.9}
+.soon h2{margin:0;font-size:20px;color:var(--ink)}
+.soon p{margin:0;font-size:15px;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent;font-weight:600}
+table th+th,table td+td{border-left:1px solid var(--ln)}
+:root[data-theme="light"] table th+th,:root[data-theme="light"] table td+td{border-left:1px solid var(--tl)}
 </style>
 </head>
 <body>
@@ -237,7 +244,7 @@ body.dg,body.dg *{cursor:grabbing!important;user-select:none!important}
       <button class="btn tgl stg" data-a="settings" aria-label="Pengaturan" title="Pengaturan"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
     </div>
   </div>
-  <div class="tabs" id="tabs"><button class="tab on" data-a="view" data-v="main">Target &amp; KPI</button><button class="tab" data-a="view" data-v="earn">Earning</button></div>
+  <div class="tabs" id="tabs"><button class="tab on" data-a="view" data-v="main">Target &amp; KPI</button><button class="tab" data-a="view" data-v="earn">Earning</button><button class="tab" data-a="view" data-v="order">Order Progress</button></div>
   <div class="hero" id="hero"></div>
   <div class="tools" id="tools">
     <button class="btn pri" data-a="add" data-sec="target" data-top="1">Tambah target</button>
@@ -560,6 +567,8 @@ function render(){
   $('#list').innerHTML=view==='earn'?earnHtml():'<div class="divd first"><span>Target Studio</span></div>'+secHtml('target',by('target'))+'<div class="divd"><span>KPI Studio</span></div>'+secHtml('kpi',by('kpi'))+secHtml('sdm',by('sdm'))+ck.map(k=>secHtml(k,by(k))).join('')+'<div class="addcat"><button class="btn" data-a="cadd">+ Tambah kategori KPI</button></div>';
   if(view==='earn')$('#hero').innerHTML=earnHero();
   $('#tools').classList.toggle('earnv',view==='earn');
+  if(view==='order'){$('#list').innerHTML='<div class="soon"><svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg><h2>Order Progress</h2><p>Coming soon</p></div>'}
+  $('#hero').style.display=view==='order'?'none':'';$('#tools').style.display=view==='order'?'none':'';
   document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('on',b.dataset.v===view));
 }
 document.addEventListener('click',e=>{
@@ -587,7 +596,7 @@ document.addEventListener('click',e=>{
   else if(a==='th'){swapTh(b.dataset.t);setTimeout(segSync,0)}
   else if(a==='spadd'){const n=$('#s-pn').value.trim();if(n){try{const s=JSON.parse(localStorage.getItem('spica-pics')||'[]');if(!s.includes(n)&&!PICS.includes(n))localStorage.setItem('spica-pics',JSON.stringify([...s,n]))}catch(x){}$('#s-pn').value='';fillSetPics()}}
   else if(a==='spdel'){try{const s=JSON.parse(localStorage.getItem('spica-pics')||'[]');localStorage.setItem('spica-pics',JSON.stringify(s.filter(x=>x!==b.dataset.p)))}catch(x){}fillSetPics()}
-  else if(a==='view'){view=b.dataset.v;try{location.hash=view==='earn'?'earning':'target-kpi'}catch(x){}render();$('#list').animate([{opacity:0,transform:'translateY(10px)'},{opacity:1,transform:'none'}],{duration:380,easing:'cubic-bezier(.22,1,.36,1)'})}
+  else if(a==='view'){view=b.dataset.v;try{location.hash=view==='earn'?'earning':view==='order'?'order-progress':'target-kpi'}catch(x){}render();$('#list').animate([{opacity:0,transform:'translateY(10px)'},{opacity:1,transform:'none'}],{duration:380,easing:'cubic-bezier(.22,1,.36,1)'})}
   else if(a==='theme')swapTh(document.documentElement.dataset.theme==='light'?'dark':'light');
   else if(a==='cadd'){$('#c-n').value='';$('#ov3').hidden=false;$('#c-n').focus()}
   else if(a==='cclose')$('#ov3').hidden=true;
@@ -790,8 +799,9 @@ let renOld='',renSec='kpi',gdelArm=false;
 const secList=()=>{const ck=[...new Set([...cats().map(c=>'c:'+c.name),...items.map(secOf).filter(k=>k.startsWith('c:'))])];return [['kpi','KPI Market'],['sdm','KPI SDM'],...ck.map(k=>[k,k.slice(2)])]};
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='g-n')document.querySelector('[data-a="gsave"]').click()});
 let dlgOnlyT=false;
-let view=location.hash==='#earning'?'earn':'main';
-addEventListener('hashchange',()=>{const v=location.hash==='#earning'?'earn':'main';if(v!==view){view=v;render()}});
+const hv=()=>location.hash==='#earning'?'earn':location.hash==='#order-progress'?'order':'main';
+let view=hv();
+addEventListener('hashchange',()=>{const v=hv();if(v!==view){view=v;render()}});
 function earnHero(){
   const rs=erows(),tot=rs.reduce((s,r)=>s+etot(r),0),tg=etarget(),pp=tg>0?tot/tg:0,pend=rs.reduce((s,r)=>s+(rel(r,'clearing')?(+r.clearing||0):0),0);
   return `<div class="stats"><div class="stat"><span>Total earning bulan ini</span><b>${usd(tot)}</b></div><div class="stat"><span>Target earning</span><b>${tg?usd(tg):'belum diisi'}</b></div><div class="stat"><span>Progres terhadap target</span><b>${Math.round(pp*100)}%</b></div><div class="stat"><span>Belum rilis (Payment Being Cleared)</span><b>${usd(pend)}</b></div></div>`;
