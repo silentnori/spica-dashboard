@@ -181,6 +181,11 @@ tr.flash td{animation:rowflash 1.4s ease-out}
 .divd::before,.divd::after{content:"";flex:1;height:2px;border-radius:2px;background:linear-gradient(90deg,transparent,var(--ac),transparent);opacity:.75}
 .divd{letter-spacing:.06em;text-transform:none;font-size:13px}
 .divd.first{margin-top:28px}
+.divd::before,.divd::after{height:2px;opacity:1!important;background:var(--ac)}
+.divd::before,.divd::after{height:0!important;background:none!important;border-radius:0;border-top:2px solid var(--ac);border-image-slice:1;border-image-width:2px 0 0 0;opacity:1!important}
+.divd::before{border-image-source:linear-gradient(90deg,var(--ac),var(--ac2))}
+.divd::after{border-image-source:linear-gradient(90deg,var(--ac2),var(--ac))}
+.divd{height:20px;line-height:20px}
 tr.lt td{background:rgba(255,40,70,.14)}
 tr.lt td:first-child{box-shadow:inset 3px 0 0 #ff3b5c}
 tr.lt .bar i{background:linear-gradient(90deg,#c4122f,#ff5c7a)}
@@ -229,6 +234,26 @@ body.dg,body.dg *{cursor:grabbing!important;user-select:none!important}
 .soon p{margin:0;font-size:15px;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent;font-weight:600}
 table th+th,table td+td{border-left:1px solid var(--ln)}
 :root[data-theme="light"] table th+th,:root[data-theme="light"] table td+td{border-left:1px solid var(--tl)}
+:root[data-theme="light"]{--bg:#e6dfe4}
+:root[data-theme="light"] body{background:radial-gradient(900px 420px at 88% -8%,rgba(var(--acr),.10),transparent 65%),radial-gradient(700px 380px at -10% 110%,rgba(255,134,173,.08),transparent 60%),var(--bg);background-attachment:fixed}
+:root[data-theme="light"] .tw{background:#fff;box-shadow:0 10px 30px -16px rgba(60,30,50,.35),0 1px 2px rgba(60,30,50,.12)}
+:root[data-theme="light"] th{background:#f3eef1}
+:root[data-theme="light"] tfoot td{background:#f8f4f6}
+:root[data-theme="light"] .hero{background:#fff;box-shadow:0 14px 36px -20px rgba(60,30,50,.4)}
+.nbtn{display:inline-flex;align-items:center;gap:7px;height:38px;padding:0 12px;color:var(--ac2);position:relative;font-weight:600}
+.nbtn svg{flex:none}
+.nbadge{font-style:normal;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--grad);color:var(--on);font-size:11px;font-weight:700;display:inline-grid;place-items:center}
+.nbadge[hidden]{display:none}
+@media(max-width:560px){.nbtn span{display:none}}
+.fld{display:grid;gap:5px;font-size:13px;color:var(--mu)}
+.fld textarea{width:100%;box-sizing:border-box;resize:vertical;min-height:70px;border:1px solid var(--ln);background:var(--bg);color:var(--ink);border-radius:10px;padding:9px 11px;font:inherit}
+.nlist{display:grid;gap:8px;margin-top:4px}
+.nitem{border:1px solid var(--ln);border-radius:12px;padding:10px 12px;background:var(--bg)}
+.nitem p{margin:0 0 6px;white-space:pre-wrap;overflow-wrap:anywhere;color:var(--ink)}
+.nmeta{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12px;color:var(--mu)}
+.nmeta button{border:0;background:none;color:var(--mu);cursor:pointer;font:inherit;font-size:12px;padding:2px 4px}
+.nmeta button:hover{color:var(--lo)}
+.nempty{text-align:center;color:var(--mu);font-size:13px;padding:14px 0}
 </style>
 </head>
 <body>
@@ -236,6 +261,7 @@ table th+th,table td+td{border-left:1px solid var(--ln)}
   <div class="top">
     <div class="brand"><div class="logo" role="img" aria-label="Logo Spica Studio"></div><div><h1>Target &amp; KPI Spica Studio</h1><div class="sub" id="mode">Memuat…</div></div></div>
     <div class="nav">
+      <button class="btn nbtn" data-a="notes" id="nbtn" aria-label="Catatan studio" title="Catatan studio"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg><span>Catatan</span><i class="nbadge" id="nbadge" hidden></i></button>
       <select class="msel" id="msel" aria-label="Pilih bulan"></select>
       <span id="mo" hidden></span>
       
@@ -336,6 +362,16 @@ table th+th,table td+td{border-left:1px solid var(--ln)}
     <h2>Hapus bulan</h2>
     <div id="m-dt" class="sub"></div>
     <div class="acts"><button class="btn" data-a="mclose">Batal</button><button class="btn" id="m-del" data-a="mdel" style="color:var(--lo)">Hapus bulan</button></div>
+  </div>
+</div>
+<div class="ov" id="ov8" hidden>
+  <div class="dlg" role="dialog" aria-modal="true" aria-label="Catatan studio">
+    <h2>Catatan Studio</h2>
+    <div class="sub">Catatan bersama untuk seluruh tim studio.</div>
+    <label class="fld"><span>Catatan baru</span><textarea id="n-t" rows="3" placeholder="Tulis catatan untuk studio…"></textarea></label>
+    <label class="fld"><span>Dari (opsional)</span><select id="n-p"></select></label>
+    <div class="acts"><button class="btn" data-a="nclose">Tutup</button><button class="btn pri" data-a="nadd">Tambah catatan</button></div>
+    <div id="n-list" class="nlist"></div>
   </div>
 </div>
 <input type="file" id="gfile" accept="image/*" hidden>
@@ -592,6 +628,10 @@ document.addEventListener('click',e=>{
   else if(a==='gclose')$('#ov5').hidden=true;
   else if(a==='gsave'){const n=$('#g-n').value.trim()||renOld,s=$('#g-s').value||renSec;$('#ov5').hidden=true;const oc=gcols[gk(renOld)]||'';if(gColSel!==oc||n!==renOld){if(n!==renOld&&oc)setGcol(renOld,null);setGcol(n,gColSel||null)}{const ok=month+'|'+renSec,o=gord[ok];if(o&&n!==renOld&&o.includes(renOld))setGord(renSec,o.map(x=>x===renOld?n:x))}if(n===renOld&&s===renSec)return;items.filter(i=>(i.group||'Tanpa grup')===renOld&&secOf(i)===renSec).forEach(i=>{i.group=n;i.sec=s;write(i.id,{group:n,sec:s})});const od=gimgs[gk(renOld)];if(od&&n!==renOld){setGimg(n,od);setGimg(renOld,null)}render()}
   else if(a==='settings')openSet();
+  else if(a==='notes')openNotes();
+  else if(a==='nclose')$('#ov8').hidden=true;
+  else if(a==='nadd'){const t=$('#n-t').value.trim();if(!t){toast('Tulis catatannya dulu');return}nWrite({id:newId(),text:t,by:$('#n-p').value,created:Date.now()});$('#n-t').value=''}
+  else if(a==='ndel'){const id=b.dataset.id;if(nArm!==id){nArm=id;b.textContent='Yakin? Klik lagi';clearTimeout(nDel.t);nDel.t=setTimeout(()=>{nArm=null;nRender()},3000);return}nArm=null;nDel(id)}
   else if(a==='sclose')$('#ov4').hidden=true;
   else if(a==='th'){swapTh(b.dataset.t);setTimeout(segSync,0)}
   else if(a==='spadd'){const n=$('#s-pn').value.trim();if(n){try{const s=JSON.parse(localStorage.getItem('spica-pics')||'[]');if(!s.includes(n)&&!PICS.includes(n))localStorage.setItem('spica-pics',JSON.stringify([...s,n]))}catch(x){}$('#s-pn').value='';fillSetPics()}}
@@ -610,7 +650,7 @@ document.addEventListener('change',e=>{
   if(d==='eamt')ewrite(t.closest('[data-id]').dataset.id,{[t.dataset.f]:Math.max(0,+t.value||0)});
   else if(d==='etarget')ewrite('t-'+month,{month,kind:'target',value:Math.max(0,+t.value||0)});
 });
-document.addEventListener('keydown',e=>{if(e.key==='Escape'){$('#ov2').hidden=true;$('#ov3').hidden=true;$('#ov4').hidden=true;$('#ov5').hidden=true;$('#ov6').hidden=true;$('#ov7').hidden=true}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){$('#ov2').hidden=true;$('#ov3').hidden=true;$('#ov4').hidden=true;$('#ov5').hidden=true;$('#ov6').hidden=true;$('#ov7').hidden=true;$('#ov8').hidden=true}});
 
 const RM=matchMedia('(prefers-reduced-motion:reduce)').matches;
 function burst(x,y,n,spread){
@@ -938,6 +978,33 @@ document.addEventListener('pointermove',dMove,{passive:false});
 document.addEventListener('pointerup',dEnd);
 document.addEventListener('pointercancel',dEnd);
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&dragS&&dragS.on){dragS.newIdx=dragS.idx;dragS.order=dragS.list.map((_,i)=>i);dragS.slot=dragS.R[dragS.idx].top;dragS.list.forEach((x,k)=>{if(k!==dragS.idx)x.style.transform='translateY(0px)'});dEnd()}});
+let notes=[],ncol=null,nunsub=null,nArm=null;
+const NLS='spica-notes';
+const nlsAll=()=>{try{return JSON.parse(localStorage.getItem(NLS)||'[]')}catch(e){return[]}};
+function nRender(){
+  const b=$('#nbadge');b.textContent=notes.length;b.hidden=!notes.length;
+  const l=$('#n-list');if(!l)return;
+  const arr=[...notes].sort((a,b)=>(b.created||0)-(a.created||0));
+  l.innerHTML=arr.length?arr.map(n=>`<div class="nitem"><p>${esc(n.text)}</p><div class="nmeta"><span>${n.by?esc(n.by)+' · ':''}${new Date(n.created||0).toLocaleString('id-ID',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'})}</span><button data-a="ndel" data-id="${esc(n.id)}">Hapus</button></div></div>`).join(''):'<div class="nempty">Belum ada catatan.</div>';
+}
+function subNotes(){
+  if(nunsub){nunsub();nunsub=null}
+  if(!dbh){notes=nlsAll();nRender();return}
+  nunsub=dbh.collection('notes').where('created','>',0).onSnapshot(sn=>{notes=sn.docs.map(x=>({...x.data(),id:x.id}));nRender()},()=>{});
+}
+async function nWrite(n){
+  if(dbh){try{await dbh.collection('notes').doc(n.id).set(n)}catch(e){toast('Gagal menyimpan catatan')}}
+  else{try{localStorage.setItem(NLS,JSON.stringify([...nlsAll().filter(x=>x.id!==n.id),n]))}catch(e){}notes=nlsAll();nRender()}
+}
+async function nDel(id){
+  if(dbh){try{await dbh.collection('notes').doc(id).delete()}catch(e){toast('Gagal menghapus catatan')}}
+  else{try{localStorage.setItem(NLS,JSON.stringify(nlsAll().filter(x=>x.id!==id)))}catch(e){}notes=nlsAll();nRender()}
+}
+function openNotes(){
+  const o=$('#n-p');o.innerHTML='<option value="">—</option>'+knownPics().map(p=>`<option value="${esc(p)}">${esc(p)}</option>`).join('');
+  nRender();$('#ov8').hidden=false;setTimeout(()=>$('#n-t').focus(),50);
+}
+const _s1=subscribe;subscribe=function(){_s1();subNotes()};
 let sheetOn=false;
 function setMode(){$('#mode').textContent=sheetOn?'Data tersimpan di Google Sheets dan dibagikan ke tim':col?'Data tersimpan dan bisa dibuka tim yang punya akses':'Data tersimpan di browser ini saja'}
 render();
