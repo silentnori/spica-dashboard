@@ -938,14 +938,88 @@ document.addEventListener('pointermove',dMove,{passive:false});
 document.addEventListener('pointerup',dEnd);
 document.addEventListener('pointercancel',dEnd);
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&dragS&&dragS.on){dragS.newIdx=dragS.idx;dragS.order=dragS.list.map((_,i)=>i);dragS.slot=dragS.R[dragS.idx].top;dragS.list.forEach((x,k)=>{if(k!==dragS.idx)x.style.transform='translateY(0px)'});dEnd()}});
-function setMode(){$('#mode').textContent=col?'Data tersimpan dan bisa dibuka tim yang punya akses':'Data tersimpan di browser ini saja'}
+let sheetOn=false;
+function setMode(){$('#mode').textContent=sheetOn?'Data tersimpan di Google Sheets dan dibagikan ke tim':col?'Data tersimpan dan bisa dibuka tim yang punya akses':'Data tersimpan di browser ini saja'}
 render();
+const SHEET_URL='https://script.google.com/macros/s/AKfycbzEEy-vFJIeDLW7pDlOl7Sfouy6bT6ZayUpTkSSvnACFLr788ye2FqhwBh7S8KCfPsPAQ/exec';
+function makeSheetDb(url){
+  let cache={},subs=[],q=[],busy=false,loaded=false,timer=null,wv=0,poll=null,stopped=false;
+  const cm=(a,op,b)=>op==='=='?a===b:op==='>'?a>b:op==='>='?a>=b:op==='<'?a<b:op==='<='?a<=b:op==='!='?a!==b:false;
+  const snap=(n,f,op,v)=>{const o=cache[n]||{};return{docs:Object.keys(o).filter(id=>!f||cm(o[id][f],op,v)).map(id=>({id,data:()=>JSON.parse(JSON.stringify(o[id]))}))}};
+  const notify=n=>subs.slice().forEach(x=>{if(x.n===n&&loaded)try{x.cb(snap(n,x.f,x.op,x.v))}catch(e){}});
+  const push=op=>{wv++;q.push(op);clearTimeout(timer);timer=setTimeout(flush,200)};
+  async function flush(){
+    if(busy||!q.length||stopped)return;busy=true;const ops=q.slice();
+    try{
+      const r=await fetch(url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({ops})});
+      const j=await r.json();if(!j.ok)throw new Error(j.error||'gagal');
+      q.splice(0,ops.length);
+    }catch(e){toast('Gagal menyimpan ke spreadsheet, mencoba lagi…');busy=false;timer=setTimeout(flush,5000);return}
+    busy=false;if(q.length)flush();
+  }
+  let rs,rj;const ready=new Promise((a,b)=>{rs=a;rj=b});ready.catch(()=>{});
+  async function pull(){
+    if(busy||q.length||stopped)return;const v0=wv;
+    try{
+      const r=await fetch(url+'?t='+Date.now());const j=await r.json();if(!j.ok)throw new Error(j.error||'gagal');
+      if(busy||q.length||wv!==v0)return;
+      const first=!loaded;loaded=true;const ch=[];const nc={};
+      new Set([...Object.keys(cache),...Object.keys(j.cols||{})]).forEach(n=>{const nv=(j.cols||{})[n]||{};if(first||JSON.stringify(nv)!==JSON.stringify(cache[n]||{}))ch.push(n);nc[n]=nv});
+      cache=nc;ch.forEach(notify);rs();
+    }catch(e){if(!loaded)rj(e)}
+  }
+  pull();poll=setInterval(()=>{if(document.visibilityState==='visible')pull()},12000);
+  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')pull()});
+  const loc=(n,id)=>{(cache[n]=cache[n]||{});return cache[n]};
+  return{ready,peek:n=>cache[n]||{},stop(){stopped=true;clearInterval(poll)},
+    collection(n){
+      const sub=(f,op,v)=>({
+        onSnapshot(cb,err){const x={n,f,op,v,cb};subs.push(x);if(loaded)try{cb(snap(n,f,op,v))}catch(e){}return()=>{subs=subs.filter(y=>y!==x)}},
+        async get(){await ready;return snap(n,f,op,v)}});
+      return{
+        ...sub(),
+        where:(f,op,v)=>sub(f,op,v),
+        doc(id){id=String(id);return{
+          async set(d){d=JSON.parse(JSON.stringify(d));loc(n)[id]=d;notify(n);push({op:'set',col:n,id,data:d})},
+          async update(d){d=JSON.parse(JSON.stringify(d));const o=loc(n);o[id]={...(o[id]||{}),...d};notify(n);push({op:'update',col:n,id,data:d})},
+          async delete(){delete loc(n)[id];notify(n);push({op:'delete',col:n,id})},
+          async get(){await ready;const d=(cache[n]||{})[id];return{exists:!!d,id,data:()=>d}}}}
+      };
+    }};
+}
+async function migrateToSheet(sdb,p){
+  if(!['items','earn','months'].every(n=>!Object.keys(sdb.peek(n)).length))return;
+  let did=false;const put=(n,id,d)=>{sdb.collection(n).doc(String(id)).set(d);did=true};
+  try{
+    const d=p?await Promise.race([p,new Promise((_,r)=>setTimeout(r,4000))]):null;
+    if(d)for(const [n,f] of [['items','month'],['earn','month'],['months','month'],['gimg','k'],['gcol','k'],['gord','month']]){
+      const sn=await d.collection(n).where(f,'>','').get();sn.docs.forEach(x=>put(n,x.id,x.data()));
+    }
+  }catch(e){}
+  if(!did){
+    const J=k=>{try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}};
+    lsAll().forEach(i=>put('items',i.id,i));elsAll().forEach(r=>put('earn',r.id,r));lsMonths().forEach(m=>put('months',m,{month:m}));
+    Object.entries(J('spica-gimg')||{}).forEach(([k,v])=>put('gimg',k,{k,group:k,data:v}));
+    Object.entries(J('spica-gcol')||{}).forEach(([k,v])=>put('gcol',k,{k,group:k,color:v}));
+    Object.entries(J('spica-gord')||{}).forEach(([k,list])=>{const [m,sc]=k.split('|');put('gord',m+'_'+sc,{month:m,sec:sc,list})});
+  }
+  if(did)toast('Data lama disalin ke spreadsheet');
+}
 (function(){
   let p=null;try{p=window.claude?window.claude.use('db'):null}catch(e){}
   const connect=d=>{if(d&&!col){dbh=d;col=d.collection('items');setMode();subscribe()}};
-  if(!p){setMode();subscribe();return}
-  Promise.race([p.catch(()=>null),new Promise(r=>setTimeout(()=>r(null),4000))]).then(d=>{d?connect(d):(setMode(),subscribe())});
-  p.then(connect).catch(()=>{});
+  const legacy=()=>{
+    if(!p){setMode();subscribe();return}
+    Promise.race([p.catch(()=>null),new Promise(r=>setTimeout(()=>r(null),4000))]).then(d=>{d?connect(d):(setMode(),subscribe())});
+    p.then(connect).catch(()=>{});
+  };
+  if(!SHEET_URL){legacy();return}
+  $('#mode').textContent='Menyambungkan ke spreadsheet…';
+  const sdb=makeSheetDb(SHEET_URL);
+  Promise.race([sdb.ready,new Promise((_,r)=>setTimeout(()=>r(new Error('timeout')),15000))]).then(async()=>{
+    await migrateToSheet(sdb,p);
+    dbh=sdb;col=sdb.collection('items');sheetOn=true;setMode();subscribe();
+  }).catch(()=>{sdb.stop();toast('Spreadsheet tidak terjangkau, memakai penyimpanan lokal');legacy()});
 })();
 </script>
 </body>
