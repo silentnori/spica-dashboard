@@ -254,6 +254,16 @@ table th+th,table td+td{border-left:1px solid var(--ln)}
 .nmeta button{border:0;background:none;color:var(--mu);cursor:pointer;font:inherit;font-size:12px;padding:2px 4px}
 .nmeta button:hover{color:var(--lo)}
 .nempty{text-align:center;color:var(--mu);font-size:13px;padding:14px 0}
+.pcell{display:flex;align-items:center;gap:10px;min-width:170px}
+.prs{--pf:var(--grad);flex:1;min-width:80px;height:20px;margin:0;cursor:pointer;-webkit-appearance:none;appearance:none;background:transparent;touch-action:pan-y}
+.prs.mid{--pf:linear-gradient(90deg,#ff9f43,#ffd27a)}
+.prs.hi{--pf:linear-gradient(90deg,#1fc98a,#6ff5c0)}
+.prs::-webkit-slider-runnable-track{height:8px;border-radius:99px;background:var(--pf) 0 0/var(--v,0%) 100% no-repeat,var(--ln)}
+.prs::-moz-range-track{height:8px;border-radius:99px;background:var(--pf) 0 0/var(--v,0%) 100% no-repeat,var(--ln)}
+.prs::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:12px;height:20px;margin-top:-6px;background:transparent;border:0}
+.prs::-moz-range-thumb{width:12px;height:20px;background:transparent;border:0}
+.prs:focus-visible{outline:2px solid var(--ac);outline-offset:3px;border-radius:99px}
+.prv{min-width:38px;color:var(--mu);font-variant-numeric:tabular-nums}
 </style>
 </head>
 <body>
@@ -418,7 +428,7 @@ function subscribe(){
   },e=>{clearTimeout(t);$('#state').textContent='Gagal memuat ('+(e.code||'error')+')'});
 }
 
-const prog=i=>i.target>0?act(i)/i.target:(i.done?1:0);
+const prog=i=>i.target>0?act(i)/i.target:(i.done?1:Math.max(0,Math.min(100,+i.pct||0))/100);
 const cap=i=>Math.min(prog(i),1);
 const avg=a=>a.length?a.reduce((s,i)=>s+cap(i),0)/a.length:0;
 const cls=p=>p>=1?'hi':p>=.34?'mid':'';
@@ -484,7 +494,7 @@ async function copyPrev(){
   let k=0;
   for(const s of src){
     const dd=Math.min(+(s.deadline||'').slice(8,10)||dim,dim);
-    const n={...s,month,actual:0,done:false,lateDone:false,onTime:false,created:Date.now()+(k++),deadline:s.deadline?month+'-'+pad(dd):''};
+    const n={...s,month,actual:0,pct:0,done:false,lateDone:false,onTime:false,created:Date.now()+(k++),deadline:s.deadline?month+'-'+pad(dd):''};
     delete n.id;await write(newId(),n);
   }
   toast(src.length+' item disalin, capaian direset ke 0');
@@ -558,9 +568,10 @@ const _c0=copyPrev;copyPrev=async function(){await _c0();await ecopy()};
 
 function tr(i,n){
   const p=prog(i),dl=i.deadline?new Date(i.deadline+'T00:00').toLocaleDateString('id-ID',{day:'numeric',month:'short'}):'-';
+  const pv=i.done?100:Math.max(0,Math.min(100,Math.round(+i.pct||0)));
   const cp=i.target>0?`<input type="number" step="any" min="0" value="${+i.actual||0}" data-act="act" aria-label="Capaian"> <small>/ ${esc(val(i.target,i.unit))}</small>`:`<button class="chk ${i.done?'on':''}" data-a="tog" aria-label="Tandai selesai">${i.done?'✓':''}</button>`;
   const del=armed===i.id?'<button class="ic late" data-a="del">Yakin?</button>':'<button class="ic" data-a="del">Hapus</button>';
-  return `<tr data-id="${esc(i.id)}"${i.color?` style="--rc:${esc(i.color)}"`:''}><td><span class="dot"></span>${n}</td><td class="${late(i)?'late':''}">${dl}</td><td>${esc(i.title)}</td><td>${cp}</td><td><div class="pw2"><div class="bar ${cls(p)}"><i style="width:${Math.min(p,1)*100}%"></i></div><b>${Math.round(p*100)}%</b></div></td><td>${esc(i.note)}</td><td>${esc(i.pic)}</td><td class="ac"><button class="ic" data-a="edit">Ubah</button>${del}</td></tr>`;
+  return `<tr data-id="${esc(i.id)}"${i.color?` style="--rc:${esc(i.color)}"`:''}><td><span class="dot"></span>${n}</td><td class="${late(i)?'late':''}">${dl}</td><td>${esc(i.title)}</td><td>${cp}</td><td><div class="pw2">${i.target>0?`<div class="bar ${cls(p)}"><i style="width:${Math.min(p,1)*100}%"></i></div>`:`<input type="range" class="prs ${pv>=100?'hi':pv>=34?'mid':'lo'}" style="--v:${pv}%" min="0" max="100" step="5" value="${pv}" data-act="pct" aria-label="Update progres pekerjaan" title="Geser untuk update progres">`}<b class="pv">${Math.round(p*100)}%</b></div></td><td>${esc(i.note)}</td><td>${esc(i.pic)}</td><td class="ac"><button class="ic" data-a="edit">Ubah</button>${del}</td></tr>`;
 }
 function tbl(title,a){
   return `<div class="tw" data-ts="${esc(a[0]?secOf(a[0]):'kpi')}" data-tg="${esc(title)}"><div class="tc"><b><span class="dh" title="Seret untuk memindahkan tabel" aria-label="Seret untuk memindahkan tabel"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true" style="display:block"><path d="M2.5 4h11M2.5 8h11M2.5 12h11"/></svg></span>${esc(title)}</b><span class="tcr">${Math.round(avg(a)*100)}% <button class="ic" data-a="add" data-sec="${esc(a[0]?secOf(a[0]):'kpi')}" data-grp="${esc(title)}">+ Tambah</button><button class="ic" data-a="gren" data-sec="${esc(a[0]?secOf(a[0]):'kpi')}" data-grp="${esc(title)}">Ubah</button></span></div><div class="tb"><div class="sc"><table><thead><tr><th>No</th><th>Deadline</th><th>Detail</th><th>Capaian</th><th>Progres</th><th>Catatan</th><th>PIC</th><th></th></tr></thead><tbody>${a.map((x,n)=>tr(x,n+1)).join('')}</tbody></table></div>${gimgHtml(title)}</div></div>`;
@@ -892,13 +903,20 @@ document.addEventListener('click',e=>{
   else if(a==='add'){newSec=b.dataset.sec||'target';newGrp=b.dataset.grp||(b.dataset.top?((items.find(i=>secOf(i)==='target')||{}).group||''):'');openDlg(null)}else if(a==='copy')copyPrev();
   else if(a==='close')$('#ov').hidden=true;else if(a==='save')saveDlg();
   else if(a==='edit')openDlg(id);
-  else if(a==='tog'){const i=items.find(x=>x.id===id);i.done=!i.done;i.lateDone=i.done&&secOf(i)!=='target'&&!!i.deadline&&i.deadline<today();i.onTime=i.done&&secOf(i)!=='target'&&!!i.deadline&&i.deadline>=today();render();write(id,{done:i.done,lateDone:i.lateDone,onTime:i.onTime})}
+  else if(a==='tog'){const i=items.find(x=>x.id===id);i.done=!i.done;if(!i.done&&(+i.pct||0)>=100)i.pct=0;i.lateDone=i.done&&secOf(i)!=='target'&&!!i.deadline&&i.deadline<today();i.onTime=i.done&&secOf(i)!=='target'&&!!i.deadline&&i.deadline>=today();render();write(id,{done:i.done,lateDone:i.lateDone,onTime:i.onTime,pct:+i.pct||0})}
   else if(a==='del'){if(armed===id){armed=null;remove(id)}else{armed=id;render()}}
 });
 document.addEventListener('change',e=>{
   if(e.target.id==='flt'){flt=e.target.value;render();return}
+  if(e.target.dataset.act==='pct'){
+    const t=e.target,id=t.closest('[data-id]').dataset.id,it=items.find(x=>x.id===id);if(!it)return;
+    const v=Math.max(0,Math.min(100,+t.value||0));it.pct=v;
+    if(v>=100){it.done=true;it.lateDone=secOf(it)!=='target'&&!!it.deadline&&it.deadline<today();it.onTime=secOf(it)!=='target'&&!!it.deadline&&it.deadline>=today()}
+    else if(it.done){it.done=false;it.lateDone=false;it.onTime=false}
+    render();write(id,{pct:v,done:it.done,lateDone:!!it.lateDone,onTime:!!it.onTime});return}
   if(e.target.dataset.act==='act'){const id=e.target.closest('[data-id]').dataset.id;{const v=Math.max(0,+e.target.value||0),it=items.find(x=>x.id===id);if(it){it.actual=v;render()}write(id,{actual:v})}}
 });
+document.addEventListener('input',e=>{if(e.target.dataset&&e.target.dataset.act==='pct'){const t=e.target,v=+t.value,l=t.parentElement.querySelector('.pv');if(l)l.textContent=v+'%';t.style.setProperty('--v',v+'%');t.classList.remove('lo','mid','hi');t.classList.add(v>=100?'hi':v>=34?'mid':'lo')}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')$('#ov').hidden=true});
 
 (function(){
