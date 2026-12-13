@@ -12,7 +12,8 @@
 
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
 *{box-sizing:border-box}
-#wall{position:fixed;inset:0;z-index:-1;background:center/cover no-repeat;display:none;pointer-events:none}#wall i{position:absolute;inset:0;background:var(--bg);opacity:var(--wd,.55)}
+#cropbox{position:relative;overflow:hidden;border-radius:12px;background:#000;margin:0 auto;touch-action:none;cursor:grab;width:100%;border:1px solid var(--ln)}#cropbox img{position:absolute;left:0;top:0;max-width:none;user-select:none;-webkit-user-drag:none;pointer-events:none}#cropbox:active{cursor:grabbing}
+#wall{position:fixed;inset:0;z-index:-1;background:center/cover no-repeat;display:none;pointer-events:none}#wall i{position:absolute;inset:0;background:var(--bg);opacity:var(--wd,.55)}#wall{filter:blur(var(--wb,0px));transform:scale(1.04)}
 body{margin:0;background:var(--bg);color:var(--ink);font:400 15px/1.5 "Readex Pro",system-ui,sans-serif}
 .wrap{width:100%;max-width:min(2200px,100vw);margin:0 auto;padding:20px clamp(12px,3vw,56px) 80px}
 h1{font-size:22px;font-weight:800;margin:0;letter-spacing:-.02em}
@@ -369,7 +370,7 @@ table th+th,table td+td{border-left:1px solid var(--ln)}
       <div class="sw" id="pal" style="align-items:center"></div>
       <div class="two2 r" style="margin-top:10px;align-items:center"><label class="srow" style="gap:8px"><span>Warna 1</span><input type="color" id="s-c1"></label><label class="srow" id="s-c2l" style="gap:8px"><span>Warna 2</span><input type="color" id="s-c2"></label></div>
       <button class="btn" data-a="creset" style="margin-top:10px">Kembalikan warna bawaan</button></div>
-    <div><div class="lbl">Wallpaper (hanya di browser ini)</div><div class="two2 r"><button class="btn" data-a="wpick">Upload wallpaper</button><button class="btn" data-a="wclear">Hapus wallpaper</button></div><input type="file" id="wfile" accept="image/*" hidden><div class="lbl" style="margin-top:10px">Gelapkan wallpaper agar tulisan tetap jelas</div><input type="range" id="wdim" min="0" max="95" value="55" style="width:100%;accent-color:var(--ac)"></div>
+    <div><div class="lbl">Wallpaper (hanya di browser ini)</div><div class="two2 r"><button class="btn" data-a="wpick">Upload wallpaper</button><button class="btn" data-a="wclear">Hapus wallpaper</button></div><input type="file" id="wfile" accept="image/*" hidden><div class="lbl" style="margin-top:10px">Gelapkan wallpaper agar tulisan tetap jelas</div><input type="range" id="wdim" min="0" max="95" value="55" style="width:100%;accent-color:var(--ac)"><div class="lbl" style="margin-top:10px">Blur wallpaper</div><input type="range" id="wblur" min="0" max="24" value="0" style="width:100%;accent-color:var(--ac)"></div>
     <div><div class="lbl">Daftar PIC</div><div class="chips2" id="s-pics"></div><div class="two2 r"><input id="s-pn" maxlength="40" placeholder="Nama PIC baru"><button class="btn" data-a="spadd">Tambah PIC</button></div></div>
     <div class="acts"><button class="btn pri" data-a="sclose">Selesai</button></div>
   </div>
@@ -421,6 +422,15 @@ table th+th,table td+td{border-left:1px solid var(--ln)}
 <input type="file" id="gfile" accept="image/*" hidden>
 <div id="toast" hidden></div>
 
+<div class="ov" id="ov10" hidden>
+  <div class="dlg" role="dialog" aria-modal="true" style="max-width:560px">
+    <h2>Atur wallpaper</h2>
+    <div class="sub">Geser gambar untuk memilih bagian yang tampil. Gunakan slider untuk memperbesar.</div>
+    <div id="cropbox"><img id="cropimg" alt=""></div>
+    <div class="lbl">Zoom</div><input type="range" id="cropz" min="100" max="400" value="100" style="width:100%;accent-color:var(--ac)">
+    <div class="acts"><button class="btn" data-a="wcancel">Batal</button><button class="btn" data-a="wsave" style="background:var(--grad);color:var(--on);border-color:transparent;font-weight:700">Simpan wallpaper</button></div>
+  </div>
+</div>
 <script>
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -548,11 +558,26 @@ document.addEventListener('change',e=>{if(e.target.id==='f-p')updPic()});
 const applyTh=t=>{document.documentElement.dataset.theme=t;applyAccent();$('#thm').title=t==='light'?'Ganti ke mode gelap':'Ganti ke mode terang';try{localStorage.setItem('spica-theme',t)}catch(e){}};
 const wallEl=document.createElement('div');wallEl.id='wall';wallEl.innerHTML='<i></i>';document.body.prepend(wallEl);
 function applyWall(){let u='',d=55;try{u=localStorage.getItem('spica-wall')||'';d=+localStorage.getItem('spica-walld');if(isNaN(d)||localStorage.getItem('spica-walld')===null)d=55}catch(e){}
-  wallEl.style.display=u?'block':'none';wallEl.style.backgroundImage=u?'url("'+u+'")':'none';wallEl.style.setProperty('--wd',d/100);const r=$('#wdim');if(r)r.value=d}
+  wallEl.style.display=u?'block':'none';wallEl.style.backgroundImage=u?'url("'+u+'")':'none';wallEl.style.setProperty('--wd',d/100);let bl=0;try{bl=+localStorage.getItem('spica-wallb')||0}catch(e){}wallEl.style.setProperty('--wb',bl+'px');const r=$('#wdim');if(r)r.value=d;const rb=$('#wblur');if(rb)rb.value=bl}
+const crop={img:null,iw:0,ih:0,pw:0,ph:0,z:1,ox:0,oy:0};
+function cropLayout(){const box=$('#cropbox');crop.pw=box.clientWidth;crop.ph=Math.round(crop.pw*innerHeight/innerWidth);box.style.height=crop.ph+'px';cropDraw()}
+function cropDraw(){const c=crop,s0=Math.max(c.pw/c.iw,c.ph/c.ih),sc=s0*c.z,w=c.iw*sc,h=c.ih*sc;c.ox=Math.min(0,Math.max(c.pw-w,c.ox));c.oy=Math.min(0,Math.max(c.ph-h,c.oy));const im=$('#cropimg');im.style.width=w+'px';im.style.height=h+'px';im.style.transform='translate('+c.ox+'px,'+c.oy+'px)'}
+function cropZoom(z){const c=crop,s0=Math.max(c.pw/c.iw,c.ph/c.ih),o=s0*c.z,n=s0*z,cx=(c.pw/2-c.ox)/o,cy=(c.ph/2-c.oy)/o;c.z=z;c.ox=c.pw/2-cx*n;c.oy=c.ph/2-cy*n;cropDraw()}
 $('#wfile').addEventListener('change',e=>{const f=e.target.files[0];e.target.value='';if(!f)return;if(!/^image\//.test(f.type)){toast('File harus berupa gambar');return}
-  const fr=new FileReader();fr.onload=()=>{const im=new Image();im.onload=()=>{const k=Math.min(1,1920/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);
-    let q=.82,u=c.toDataURL('image/jpeg',q);while(u.length>1800000&&q>.4){q-=.1;u=c.toDataURL('image/jpeg',q)}
-    try{localStorage.setItem('spica-wall',u);applyWall();toast('Wallpaper dipasang')}catch(x){toast('Gambar terlalu besar untuk disimpan, coba yang lebih kecil')}};im.onerror=()=>toast('Gambar tidak bisa dibaca');im.src=fr.result};fr.readAsDataURL(f)});
+  const fr=new FileReader();fr.onload=()=>{const im=new Image();im.onload=()=>{crop.img=im;crop.iw=im.width;crop.ih=im.height;crop.z=1;crop.ox=0;crop.oy=0;$('#cropimg').src=fr.result;$('#cropz').value=100;$('#ov10').hidden=false;cropLayout();crop.ox=(crop.pw-crop.iw*Math.max(crop.pw/crop.iw,crop.ph/crop.ih))/2;crop.oy=(crop.ph-crop.ih*Math.max(crop.pw/crop.iw,crop.ph/crop.ih))/2;cropDraw()};im.onerror=()=>toast('Gambar tidak bisa dibaca');im.src=fr.result};fr.readAsDataURL(f)});
+(()=>{const box=$('#cropbox');let d=null;
+  box.addEventListener('pointerdown',e=>{d={x:e.clientX,y:e.clientY,ox:crop.ox,oy:crop.oy};box.setPointerCapture(e.pointerId)});
+  box.addEventListener('pointermove',e=>{if(!d)return;crop.ox=d.ox+e.clientX-d.x;crop.oy=d.oy+e.clientY-d.y;cropDraw()});
+  const up=()=>{d=null};box.addEventListener('pointerup',up);box.addEventListener('pointercancel',up);
+  box.addEventListener('wheel',e=>{e.preventDefault();const z=Math.min(4,Math.max(1,crop.z*(e.deltaY<0?1.08:.93)));$('#cropz').value=Math.round(z*100);cropZoom(z)},{passive:false});
+  $('#cropz').addEventListener('input',e=>cropZoom(e.target.value/100));
+  addEventListener('resize',()=>{if(!$('#ov10').hidden){const z=crop.z;cropLayout()}});
+})();
+function cropSave(){const c=crop,W=1920,H=Math.round(W*c.ph/c.pw),s0=Math.max(c.pw/c.iw,c.ph/c.ih),sc=s0*c.z,f=W/c.pw,cv=document.createElement('canvas');cv.width=W;cv.height=H;
+  cv.getContext('2d').drawImage(c.img,c.ox*f,c.oy*f,c.iw*sc*f,c.ih*sc*f);
+  let q=.85,u=cv.toDataURL('image/jpeg',q);while(u.length>1800000&&q>.4){q-=.1;u=cv.toDataURL('image/jpeg',q)}
+  try{localStorage.setItem('spica-wall',u);applyWall();$('#ov10').hidden=true;toast('Wallpaper dipasang')}catch(x){toast('Gambar terlalu besar untuk disimpan, coba yang lebih kecil')}}
+$('#wblur').addEventListener('input',e=>{try{localStorage.setItem('spica-wallb',e.target.value)}catch(x){}wallEl.style.setProperty('--wb',e.target.value+'px')});
 $('#wdim').addEventListener('input',e=>{try{localStorage.setItem('spica-walld',e.target.value)}catch(x){}wallEl.style.setProperty('--wd',e.target.value/100)});
 applyWall();
 let th0='dark';try{th0=localStorage.getItem('spica-theme')==='light'?'light':'dark'}catch(e){}
@@ -697,6 +722,8 @@ document.addEventListener('click',e=>{
     else if(a==='xdel'){$('#ov2').hidden=true;eremove(eId)}
     else if(oForm){const f=oForm;$('#ov9').hidden=true;oForm=null;f.kind==='order'?oDel('orders',OLS,f.id):oDel('inbox',ILS,f.id)}toast('Terhapus')}
   else if(a==='wpick'){$('#wfile').click()}
+  else if(a==='wsave'){cropSave()}
+  else if(a==='wcancel'){$('#ov10').hidden=true}
   else if(a==='wclear'){try{localStorage.removeItem('spica-wall')}catch(x){}applyWall();toast('Wallpaper dihapus')}
   else if(a==='oclr'){const k=b.dataset.k;if(oArm!=='c'+k){oArm='c'+k;render();clearTimeout(oDel.t);oDel.t=setTimeout(()=>{oArm=null;if(view==='order')render()},3000);return}oArm=null;
     const wkOf=d=>{const n=+(d||'').slice(8,10)||1;return n<=7?0:n<=14?1:n<=21?2:3};
