@@ -12,6 +12,7 @@
 
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
 *{box-sizing:border-box}
+#wall{position:fixed;inset:0;z-index:-1;background:center/cover no-repeat;display:none;pointer-events:none}#wall i{position:absolute;inset:0;background:var(--bg);opacity:var(--wd,.55)}
 body{margin:0;background:var(--bg);color:var(--ink);font:400 15px/1.5 "Readex Pro",system-ui,sans-serif}
 .wrap{width:100%;max-width:min(2200px,100vw);margin:0 auto;padding:20px clamp(12px,3vw,56px) 80px}
 h1{font-size:22px;font-weight:800;margin:0;letter-spacing:-.02em}
@@ -368,6 +369,7 @@ table th+th,table td+td{border-left:1px solid var(--ln)}
       <div class="sw" id="pal" style="align-items:center"></div>
       <div class="two2 r" style="margin-top:10px;align-items:center"><label class="srow" style="gap:8px"><span>Warna 1</span><input type="color" id="s-c1"></label><label class="srow" id="s-c2l" style="gap:8px"><span>Warna 2</span><input type="color" id="s-c2"></label></div>
       <button class="btn" data-a="creset" style="margin-top:10px">Kembalikan warna bawaan</button></div>
+    <div><div class="lbl">Wallpaper (hanya di browser ini)</div><div class="two2 r"><button class="btn" data-a="wpick">Upload wallpaper</button><button class="btn" data-a="wclear">Hapus wallpaper</button></div><input type="file" id="wfile" accept="image/*" hidden><div class="lbl" style="margin-top:10px">Gelapkan wallpaper agar tulisan tetap jelas</div><input type="range" id="wdim" min="0" max="95" value="55" style="width:100%;accent-color:var(--ac)"></div>
     <div><div class="lbl">Daftar PIC</div><div class="chips2" id="s-pics"></div><div class="two2 r"><input id="s-pn" maxlength="40" placeholder="Nama PIC baru"><button class="btn" data-a="spadd">Tambah PIC</button></div></div>
     <div class="acts"><button class="btn pri" data-a="sclose">Selesai</button></div>
   </div>
@@ -544,6 +546,15 @@ const fillPic=cur=>{const l=knownPics();if(cur&&!l.includes(cur))l.push(cur);$('
 const picVal=()=>{const v=$('#f-p').value,r=v==='__new'?$('#f-po').value.trim():v;if(r&&!PICS.includes(r)){try{const s=JSON.parse(localStorage.getItem('spica-pics')||'[]');if(!s.includes(r))localStorage.setItem('spica-pics',JSON.stringify([...s,r]))}catch(e){}}return r};
 document.addEventListener('change',e=>{if(e.target.id==='f-p')updPic()});
 const applyTh=t=>{document.documentElement.dataset.theme=t;applyAccent();$('#thm').title=t==='light'?'Ganti ke mode gelap':'Ganti ke mode terang';try{localStorage.setItem('spica-theme',t)}catch(e){}};
+const wallEl=document.createElement('div');wallEl.id='wall';wallEl.innerHTML='<i></i>';document.body.prepend(wallEl);
+function applyWall(){let u='',d=55;try{u=localStorage.getItem('spica-wall')||'';d=+localStorage.getItem('spica-walld');if(isNaN(d)||localStorage.getItem('spica-walld')===null)d=55}catch(e){}
+  wallEl.style.display=u?'block':'none';wallEl.style.backgroundImage=u?'url("'+u+'")':'none';wallEl.style.setProperty('--wd',d/100);const r=$('#wdim');if(r)r.value=d}
+$('#wfile').addEventListener('change',e=>{const f=e.target.files[0];e.target.value='';if(!f)return;if(!/^image\//.test(f.type)){toast('File harus berupa gambar');return}
+  const fr=new FileReader();fr.onload=()=>{const im=new Image();im.onload=()=>{const k=Math.min(1,1920/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);
+    let q=.82,u=c.toDataURL('image/jpeg',q);while(u.length>1800000&&q>.4){q-=.1;u=c.toDataURL('image/jpeg',q)}
+    try{localStorage.setItem('spica-wall',u);applyWall();toast('Wallpaper dipasang')}catch(x){toast('Gambar terlalu besar untuk disimpan, coba yang lebih kecil')}};im.onerror=()=>toast('Gambar tidak bisa dibaca');im.src=fr.result};fr.readAsDataURL(f)});
+$('#wdim').addEventListener('input',e=>{try{localStorage.setItem('spica-walld',e.target.value)}catch(x){}wallEl.style.setProperty('--wd',e.target.value/100)});
+applyWall();
 let th0='dark';try{th0=localStorage.getItem('spica-theme')==='light'?'light':'dark'}catch(e){}
 applyTh(th0);
 const swapTh=t=>{
@@ -685,6 +696,8 @@ document.addEventListener('click',e=>{
     if(a==='ddel'){$('#ov').hidden=true;const k=editId;armed=null;remove(k)}
     else if(a==='xdel'){$('#ov2').hidden=true;eremove(eId)}
     else if(oForm){const f=oForm;$('#ov9').hidden=true;oForm=null;f.kind==='order'?oDel('orders',OLS,f.id):oDel('inbox',ILS,f.id)}toast('Terhapus')}
+  else if(a==='wpick'){$('#wfile').click()}
+  else if(a==='wclear'){try{localStorage.removeItem('spica-wall')}catch(x){}applyWall();toast('Wallpaper dihapus')}
   else if(a==='oclr'){const k=b.dataset.k;if(oArm!=='c'+k){oArm='c'+k;render();clearTimeout(oDel.t);oDel.t=setTimeout(()=>{oArm=null;if(view==='order')render()},3000);return}oArm=null;
     const wkOf=d=>{const n=+(d||'').slice(8,10)||1;return n<=7?0:n<=14?1:n<=21?2:3};
     if(k==='o')oList().forEach(o=>oDel('orders',OLS,o.id));else inbox.filter(x=>wkOf(x.date)===+k.slice(1)).forEach(x=>oDel('inbox',ILS,x.id));toast('Terhapus')}
