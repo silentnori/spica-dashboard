@@ -15,6 +15,11 @@
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
 *{box-sizing:border-box}
 #cropbox{position:relative;overflow:hidden;border-radius:12px;background:#000;margin:0 auto;touch-action:none;cursor:grab;width:100%;border:1px solid var(--ln)}#cropbox img{position:absolute;left:0;top:0;max-width:none;user-select:none;-webkit-user-drag:none;pointer-events:none}#cropbox:active{cursor:grabbing}
+.dlb{font-weight:700}.dl-y{color:#f5c518}.dl-o{color:#ea580c}.dl-r{color:#ff3b5c}
+:root[data-theme="light"] .dl-y{color:#a16207}
+.dlb[data-tip]{cursor:help}
+#dltip{position:fixed;z-index:80;pointer-events:none;padding:5px 10px;border-radius:8px;font-size:12px;font-weight:700;color:#fff;background:#111;border:1px solid var(--ln);box-shadow:0 8px 24px -8px rgba(0,0,0,.6);opacity:0;transition:opacity .12s;transform:translate(-50%,-100%)}
+#dltip.o{background:#ea580c}#dltip.r{background:#e11d48}#dltip.on{opacity:1}
 #wall{position:fixed;inset:0;z-index:-1;background:center/cover no-repeat;display:none;pointer-events:none}#wall i{position:absolute;inset:0;background:var(--bg);opacity:var(--wd,.55)}#wall{filter:blur(var(--wb,0px));transform:scale(1.04)}
 body{margin:0;background:var(--bg);color:var(--ink);font:400 15px/1.5 "Readex Pro",system-ui,sans-serif}
 .wrap{width:100%;max-width:min(2200px,100vw);margin:0 auto;padding:20px clamp(12px,3vw,56px) 80px}
@@ -479,6 +484,9 @@ const cap=i=>Math.min(prog(i),1);
 const avg=a=>a.length?a.reduce((s,i)=>s+cap(i),0)/a.length:0;
 const cls=p=>p>=1?'hi':p>=.34?'mid':'';
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
+const dlDays=d=>Math.round((new Date(d+'T00:00')-new Date(today()+'T00:00'))/864e5);
+const dlBadge=(d,txt,done)=>{if(!d||done)return txt;const n=dlDays(d);const c=n<0?['dl-r','Late!']:n<=2?['dl-o','Perlu extend!']:n<=7?['dl-y','']:null;return c?`<span class="dlb ${c[0]}"${c[1]?` data-tip="${c[1]}"`:''}>${txt}</span>`:txt};
+const byDl=(a,b)=>{const x=a.deadline||'9999',y=b.deadline||'9999';return x<y?-1:x>y?1:(a.created||0)-(b.created||0)};
 const late=i=>i.deadline&&i.deadline<today()&&prog(i)<1;
 
 function render(){
@@ -489,7 +497,7 @@ function render(){
   $('#flt').innerHTML='<option value="">Semua PIC</option>'+pics.map(p=>`<option${p===flt?' selected':''}>${esc(p)}</option>`).join('');
   $('#gl').innerHTML=[...new Set(items.map(i=>i.group))].map(g=>`<option value="${esc(g)}">`).join('');
   $('#pl').innerHTML=pics.map(p=>`<option value="${esc(p)}">`).join('');
-  const vis=items.filter(i=>!flt||i.pic===flt).sort((a,b)=>(a.created||0)-(b.created||0));
+  const vis=items.filter(i=>!flt||i.pic===flt).sort(byDl);
   const p=avg(vis),done=vis.filter(i=>prog(i)>=1).length,lt=vis.filter(late).length;
   const C=2*Math.PI*54;
   $('#hero').innerHTML=`<div class="ring"><svg width="132" height="132" viewBox="0 0 132 132"><circle cx="66" cy="66" r="54" fill="none" stroke="var(--ln)" stroke-width="12"/><circle cx="66" cy="66" r="54" fill="none" stroke="var(--ac)" stroke-width="12" stroke-linecap="round" stroke-dasharray="${C*p} ${C}"/></svg><b>${Math.round(p*100)}%</b></div>
@@ -558,6 +566,10 @@ const fillPic=cur=>{const l=knownPics();if(cur&&!l.includes(cur))l.push(cur);$('
 const picVal=()=>{const v=$('#f-p').value,r=v==='__new'?$('#f-po').value.trim():v;if(r&&!PICS.includes(r)){try{const s=JSON.parse(localStorage.getItem('spica-pics')||'[]');if(!s.includes(r))localStorage.setItem('spica-pics',JSON.stringify([...s,r]))}catch(e){}}return r};
 document.addEventListener('change',e=>{if(e.target.id==='f-p')updPic()});
 const applyTh=t=>{document.documentElement.dataset.theme=t;applyAccent();$('#thm').title=t==='light'?'Ganti ke mode gelap':'Ganti ke mode terang';try{localStorage.setItem('spica-theme',t)}catch(e){}};
+const dlTip=document.createElement('div');dlTip.id='dltip';document.body.appendChild(dlTip);
+document.addEventListener('mouseover',e=>{const t=e.target.closest&&e.target.closest('.dlb[data-tip]');if(!t){dlTip.classList.remove('on');return}
+  dlTip.textContent=t.dataset.tip;dlTip.className='on '+(t.classList.contains('dl-r')?'r':'o');const r=t.getBoundingClientRect();dlTip.style.left=(r.left+r.width/2)+'px';dlTip.style.top=(r.top-8)+'px'});
+document.addEventListener('scroll',()=>dlTip.classList.remove('on'),true);
 const wallEl=document.createElement('div');wallEl.id='wall';wallEl.innerHTML='<i></i>';document.body.prepend(wallEl);
 function applyWall(){let u='',d=55;try{u=localStorage.getItem('spica-wall')||'';d=+localStorage.getItem('spica-walld');if(isNaN(d)||localStorage.getItem('spica-walld')===null)d=55}catch(e){}
   wallEl.style.display=u?'block':'none';wallEl.style.backgroundImage=u?'url("'+u+'")':'none';wallEl.style.setProperty('--wd',d/100);let bl=0;try{bl=+localStorage.getItem('spica-wallb')||0}catch(e){}wallEl.style.setProperty('--wb',bl+'px');const r=$('#wdim');if(r)r.value=d;const rb=$('#wblur');if(rb)rb.value=bl}
@@ -641,7 +653,7 @@ function tr(i,n){
   const pv=i.done?100:Math.max(0,Math.min(100,Math.round(+i.pct||0)));
   const cp=i.target>0?`<input type="number" step="any" min="0" value="${+i.actual||0}" data-act="act" aria-label="Capaian"> <small>/ ${esc(val(i.target,i.unit))}</small>`:`<button class="chk ${i.done?'on':''}" data-a="tog" aria-label="Tandai selesai">${i.done?'✓':''}</button>`;
   const del='';
-  return `<tr data-id="${esc(i.id)}"${i.color?` style="--rc:${esc(i.color)}"`:''}><td><span class="dot"></span>${n}</td><td class="${late(i)?'late':''}">${dl}</td><td>${esc(i.title)}</td><td>${cp}</td><td><div class="pw2">${i.target>0?`<div class="bar ${cls(p)}"><i style="width:${Math.min(p,1)*100}%"></i></div>`:`<input type="range" class="prs ${pv>=100?'hi':pv>=34?'mid':'lo'}" style="--v:${pv}%" min="0" max="100" step="5" value="${pv}" data-act="pct" aria-label="Update progres pekerjaan" title="Geser untuk update progres">`}<b class="pv">${Math.round(p*100)}%</b></div></td><td>${esc(i.note)}</td><td>${esc(i.pic)}</td><td class="ac"><button class="ic" data-a="edit">Ubah</button>${del}</td></tr>`;
+  return `<tr data-id="${esc(i.id)}"${i.color?` style="--rc:${esc(i.color)}"`:''}><td><span class="dot"></span>${n}</td><td class="${late(i)?'late':''}">${dlBadge(i.deadline,dl,prog(i)>=1)}</td><td>${esc(i.title)}</td><td>${cp}</td><td><div class="pw2">${i.target>0?`<div class="bar ${cls(p)}"><i style="width:${Math.min(p,1)*100}%"></i></div>`:`<input type="range" class="prs ${pv>=100?'hi':pv>=34?'mid':'lo'}" style="--v:${pv}%" min="0" max="100" step="5" value="${pv}" data-act="pct" aria-label="Update progres pekerjaan" title="Geser untuk update progres">`}<b class="pv">${Math.round(p*100)}%</b></div></td><td>${esc(i.note)}</td><td>${esc(i.pic)}</td><td class="ac"><button class="ic" data-a="edit">Ubah</button>${del}</td></tr>`;
 }
 function tbl(title,a){
   return `<div class="tw" data-ts="${esc(a[0]?secOf(a[0]):'kpi')}" data-tg="${esc(title)}"><div class="tc"><b><span class="dh" title="Seret untuk memindahkan tabel" aria-label="Seret untuk memindahkan tabel"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true" style="display:block"><path d="M2.5 4h11M2.5 8h11M2.5 12h11"/></svg></span>${esc(title)}</b><span class="tcr">${Math.round(avg(a)*100)}% <button class="ic" data-a="add" data-sec="${esc(a[0]?secOf(a[0]):'kpi')}" data-grp="${esc(title)}">+ Tambah</button><button class="ic" data-a="gren" data-sec="${esc(a[0]?secOf(a[0]):'kpi')}" data-grp="${esc(title)}">Ubah</button></span></div><div class="tb"><div class="sc"><table><thead><tr><th>No</th><th>Deadline</th><th>Detail</th><th>Capaian</th><th>Progres</th><th>Catatan</th><th>PIC</th><th></th></tr></thead><tbody>${a.map((x,n)=>tr(x,n+1)).join('')}</tbody></table></div>${gimgHtml(title)}</div></div>`;
@@ -650,7 +662,7 @@ function trT(i,n){
   const p=prog(i),num=i.target>0,dl=i.deadline?new Date(i.deadline+'T00:00').toLocaleDateString('id-ID',{day:'numeric',month:'short'}):'-';
   const kt=num?`<input type="number" step="any" min="0" value="${Math.round(act(i)*100)/100}" ${i.src?'readonly tabindex="-1" title="Terhitung otomatis"':'data-act="act"'} aria-label="Keterangan capaian"> <small>${esc(cu(i.unit))}${i.src?' (otomatis)':''}</small>`:`<button class="chk ${i.done?'on':''}" data-a="tog" aria-label="Tandai selesai">${i.done?'✓':''}</button> <small>${i.done?'Sudah tercapai':'Belum tercapai'}</small>`;
   const del='';
-  return `<tr data-id="${esc(i.id)}"${i.color?` style="--rc:${esc(i.color)}"`:''}><td><span class="dot"></span>${n}</td><td class="${late(i)?'late':''}">${dl}</td><td>${esc(i.title)}${i.note?`<div class="sub">${esc(i.note)}</div>`:''}</td><td><b>${num?esc(val(i.target,i.unit)):'Selesai'}</b></td><td><div class="pw2"><div class="bar ${cls(p)}"><i style="width:${Math.min(p,1)*100}%"></i></div><b>${Math.round(p*100)}%</b></div></td><td>${kt}</td><td>${esc(i.pic)}</td><td class="ac"><button class="ic" data-a="edit">Ubah</button>${del}</td></tr>`;
+  return `<tr data-id="${esc(i.id)}"${i.color?` style="--rc:${esc(i.color)}"`:''}><td><span class="dot"></span>${n}</td><td class="${late(i)?'late':''}">${dlBadge(i.deadline,dl,prog(i)>=1)}</td><td>${esc(i.title)}${i.note?`<div class="sub">${esc(i.note)}</div>`:''}</td><td><b>${num?esc(val(i.target,i.unit)):'Selesai'}</b></td><td><div class="pw2"><div class="bar ${cls(p)}"><i style="width:${Math.min(p,1)*100}%"></i></div><b>${Math.round(p*100)}%</b></div></td><td>${kt}</td><td>${esc(i.pic)}</td><td class="ac"><button class="ic" data-a="edit">Ubah</button>${del}</td></tr>`;
 }
 function tblT(title,a){
   const p=avg(a);
@@ -664,8 +676,8 @@ function earnHtml(){
   const rs=erows(),tot=rs.reduce((s,r)=>s+etot(r),0),tg=etarget(),pp=tg>0?tot/tg:0,by={};
   rs.forEach(r=>{const k=r.platform||'Lainnya';by[k]=(by[k]||0)+etot(r)});
   const inp=(r,f)=>!rel(r,f)?'<td class="sub">–</td>':`<td><input type="number" step="any" min="0" value="${+r[f]||0}" data-act="eamt" data-f="${f}" aria-label="${f}"></td>`;
-  const body=rs.map(r=>`<tr data-id="${esc(r.id)}"><td>${esc(r.platform)}</td><td>${esc(r.account)}</td>${inp(r,'paypal')}${inp(r,'stripe')}${inp(r,'clearing')}${inp(r,'available')}<td><b>${usd(etot(r))}</b></td><td class="ac"><button class="ic" data-a="eedit">Ubah</button></td></tr>`).join('');
-  return `<div class="sh"><h2>Total earning akun market</h2></div><div class="tw"><div class="tc"><b>Earning bulan ini (USD)</b><span class="tcr">${usd(tot)} ${rs.length?(earmed==="all"?`<button class="ic late" data-a="eclr">Yakin hapus ${rs.length}?</button>`:`<button class="ic" data-a="eclr">Hapus semua</button>`):''} <button class="ic" data-a="eadd">+ Tambah akun</button></span></div><div class="sc"><table><thead><tr><th>Platform</th><th>Akun</th><th>PayPal</th><th>Stripe</th><th>Payment Being Cleared<div class="sub" style="font-size:11px">belum masuk total</div></th><th>Balance Available</th><th>Total</th><th></th></tr></thead><tbody>${body||'<tr><td colspan="8" class="sub">Belum ada akun. Klik + Tambah akun di pojok kanan atas tabel.</td></tr>'}</tbody><tfoot><tr><td colspan="6">Total semua akun</td><td colspan="2">${usd(tot)}</td></tr></tfoot></table></div><div class="chips tg"><span>Belum rilis: <b>${usd(rs.reduce((s,r)=>s+(rel(r,'clearing')?(+r.clearing||0):0),0))}</b></span>${Object.entries(by).map(([k,v])=>`<span>${esc(k)}: <b>${usd(v)}</b></span>`).join('')}<span>Target earning: <input type="number" step="any" min="0" value="${tg}" data-act="etarget" aria-label="Target earning USD"></span><div class="pw2" style="flex:1"><div class="bar ${cls(pp)}"><i style="width:${Math.min(pp,1)*100}%"></i></div><b>${Math.round(pp*100)}%</b></div></div></div>`;
+  const body=rs.map(r=>`<tr data-id="${esc(r.id)}"><td style="box-shadow:inset 3px 0 0 ${PCOL[r.platform]||'#9ca3af'}">${ppill(r.platform)}</td><td>${esc(r.account)}</td>${inp(r,'paypal')}${inp(r,'stripe')}${inp(r,'clearing')}${inp(r,'available')}<td><b>${usd(etot(r))}</b></td><td class="ac"><button class="ic" data-a="eedit">Ubah</button></td></tr>`).join('');
+  return `<div class="sh"><h2>Total earning akun market</h2></div><div class="tw"><div class="tc"><b>Earning bulan ini (USD)</b><span class="tcr">${usd(tot)} ${rs.length?(earmed==="all"?`<button class="ic late" data-a="eclr">Yakin hapus ${rs.length}?</button>`:`<button class="ic" data-a="eclr">Hapus semua</button>`):''} <button class="ic" data-a="eadd">+ Tambah akun</button></span></div><div class="sc"><table><thead><tr><th>Platform</th><th>Akun</th><th>PayPal</th><th>Stripe</th><th>Payment Being Cleared<div class="sub" style="font-size:11px">belum masuk total</div></th><th>Balance Available</th><th>Total</th><th></th></tr></thead><tbody>${body||'<tr><td colspan="8" class="sub">Belum ada akun. Klik + Tambah akun di pojok kanan atas tabel.</td></tr>'}</tbody><tfoot><tr><td colspan="6">Total semua akun</td><td colspan="2">${usd(tot)}</td></tr></tfoot></table></div><div class="chips tg"><span>Belum rilis: <b>${usd(rs.reduce((s,r)=>s+(rel(r,'clearing')?(+r.clearing||0):0),0))}</b></span>${Object.entries(by).map(([k,v])=>`<span><i style="display:inline-block;width:9px;height:9px;border-radius:50%;background:${PCOL[k]||'#9ca3af'};margin-right:6px"></i>${esc(k)}: <b>${usd(v)}</b></span>`).join('')}<span>Target earning: <input type="number" step="any" min="0" value="${tg}" data-act="etarget" aria-label="Target earning USD"></span><div class="pw2" style="flex:1"><div class="bar ${cls(pp)}"><i style="width:${Math.min(pp,1)*100}%"></i></div><b>${Math.round(pp*100)}%</b></div></div></div>`;
 }
 function render(){
   const [y,m]=month.split('-').map(Number);
@@ -674,7 +686,7 @@ function render(){
   $('#flt').innerHTML='<option value="">Semua PIC</option>'+pics.map(p=>`<option${p===flt?' selected':''}>${esc(p)}</option>`).join('');
   $('#gl').innerHTML=[...new Set([...GRPS,...erows().map(r=>'KPI Akun '+r.account),...items.map(i=>i.group)])].map(g=>`<option value="${esc(g)}">`).join('');
   $('#pl').innerHTML=pics.map(p=>`<option value="${esc(p)}">`).join('');
-  const vis=items.filter(i=>!flt||i.pic===flt).sort((a,b)=>(a.created||0)-(b.created||0));
+  const vis=items.filter(i=>!flt||i.pic===flt).sort(byDl);
   const p=avg(vis),done=vis.filter(i=>prog(i)>=1).length,lt=vis.filter(late).length,C=2*Math.PI*54;
   const tot=erows().reduce((s,r)=>s+etot(r),0),tg=etarget();
   $('#hero').innerHTML=`<div class="ring"><svg width="132" height="132" viewBox="0 0 132 132"><circle cx="66" cy="66" r="54" fill="none" stroke="var(--ln)" stroke-width="12"/><circle cx="66" cy="66" r="54" fill="none" stroke="url(#rg)" stroke-width="12" stroke-linecap="round" stroke-dasharray="${C*p} ${C}"/><defs><linearGradient id="rg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:var(--g1)"/><stop offset="1" style="stop-color:var(--g2)"/></linearGradient></defs></svg><b>${Math.round(p*100)}%</b></div><div class="stats"><div class="stat"><span>Progres target dan KPI bulan ini</span><b>${Math.round(p*100)}%</b></div><div class="stat"><span>Item selesai</span><b>${done} dari ${vis.length}</b></div><div class="stat"><span>Lewat deadline, belum selesai</span><b class="${lt?'late':''}">${lt}</b></div><div class="stat"><span>Total earning market</span><b>${usd(tot)}${tg?' dari '+usd(tg):''}</b></div></div>`;
@@ -712,6 +724,9 @@ document.addEventListener('click',e=>{
   else if(a==='settings')openSet();
   else if(a==='notes')openNotes();
   else if(a==='oadd')oOpen('order');
+  else if(a==='uadd')oOpen('out');
+  else if(a==='uedit')oOpen('out',b.dataset.id);
+  else if(a==='oview'){oview=b.dataset.v;render()}
   else if(a==='iadd')oOpen('inbox');
   else if(a==='oedit')oOpen('order',b.dataset.id);
   else if(a==='iedit')oOpen('inbox',b.dataset.id);
@@ -722,14 +737,14 @@ document.addEventListener('click',e=>{
   else if(a==='ddel'||a==='xdel'||a==='oxdel'){if(!dArm){dArm=1;b.textContent='Yakin hapus?';return}dArm=0;
     if(a==='ddel'){$('#ov').hidden=true;const k=editId;armed=null;remove(k)}
     else if(a==='xdel'){$('#ov2').hidden=true;eremove(eId)}
-    else if(oForm){const f=oForm;$('#ov9').hidden=true;oForm=null;f.kind==='order'?oDel('orders',OLS,f.id):oDel('inbox',ILS,f.id)}toast('Terhapus')}
+    else if(oForm){const f=oForm;$('#ov9').hidden=true;oForm=null;f.kind==='order'?oDel('orders',OLS,f.id):f.kind==='out'?oDel('outs',OUS,f.id):oDel('inbox',ILS,f.id)}toast('Terhapus')}
   else if(a==='wpick'){$('#wfile').click()}
   else if(a==='wsave'){cropSave()}
   else if(a==='wcancel'){$('#ov10').hidden=true}
   else if(a==='wclear'){try{localStorage.removeItem('spica-wall')}catch(x){}applyWall();toast('Wallpaper dihapus')}
   else if(a==='oclr'){const k=b.dataset.k;if(oArm!=='c'+k){oArm='c'+k;render();clearTimeout(oDel.t);oDel.t=setTimeout(()=>{oArm=null;if(view==='order')render()},3000);return}oArm=null;
     const wkOf=d=>{const n=+(d||'').slice(8,10)||1;return n<=7?0:n<=14?1:n<=21?2:3};
-    if(k==='o')oList().forEach(o=>oDel('orders',OLS,o.id));else inbox.filter(x=>wkOf(x.date)===+k.slice(1)).forEach(x=>oDel('inbox',ILS,x.id));toast('Terhapus')}
+    if(k==='o')oList().forEach(o=>oDel('orders',OLS,o.id));else if(k==='u')outs.forEach(o=>oDel('outs',OUS,o.id));else inbox.filter(x=>wkOf(x.date)===+k.slice(1)).forEach(x=>oDel('inbox',ILS,x.id));toast('Terhapus')}
   else if(a==='otdel'){const n=b.dataset.name;if(oArm!=='t'+n){oArm='t'+n;render();clearTimeout(oDel.t);oDel.t=setTimeout(()=>{oArm=null;if(view==='order')render()},3000);return}oArm=null;const t={...(oCfg().targets||{})};delete t[n];cfgWrite({targets:t});if(oList().some(o=>o.admin===n))toast('Talent masih muncul karena punya order bulan ini')}
   else if(a==='eclr'){if(earmed!=='all'){earmed='all';render();clearTimeout(eclr.t);eclr.t=setTimeout(()=>{earmed=null;render()},3000);return}earmed=null;erows().forEach(r=>eremove(r.id));toast('Terhapus')}
   else if(a==='odel'||a==='idel'){const k=(a==='odel'?'o':'i')+b.dataset.id;if(oArm!==k){oArm=k;render();clearTimeout(oDel.t);oDel.t=setTimeout(()=>{oArm=null;if(view==='order')render()},3000);return}oArm=null;a==='odel'?oDel('orders',OLS,b.dataset.id):oDel('inbox',ILS,b.dataset.id)}
@@ -948,7 +963,8 @@ let view=hv();
 addEventListener('hashchange',()=>{const v=hv();if(v!==view){view=v;render()}});
 function earnHero(){
   const rs=erows(),tot=rs.reduce((s,r)=>s+etot(r),0),tg=etarget(),pp=tg>0?tot/tg:0,pend=rs.reduce((s,r)=>s+(rel(r,'clearing')?(+r.clearing||0):0),0);
-  return `<div class="stats"><div class="stat"><span>Total earning bulan ini</span><b>${usd(tot)}</b></div><div class="stat"><span>Target earning</span><b>${tg?usd(tg):'belum diisi'}</b></div><div class="stat"><span>Progres terhadap target</span><b>${Math.round(pp*100)}%</b></div><div class="stat"><span>Belum rilis (Payment Being Cleared)</span><b>${usd(pend)}</b></div></div>`;
+  const C=2*Math.PI*54,pc=Math.min(1,pp);
+  return `<div class="ring"><svg width="132" height="132" viewBox="0 0 132 132"><circle cx="66" cy="66" r="54" fill="none" stroke="var(--ln)" stroke-width="12"/><circle cx="66" cy="66" r="54" fill="none" stroke="url(#rg)" stroke-width="12" stroke-linecap="round" stroke-dasharray="${C*pc} ${C}"/><defs><linearGradient id="rg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:var(--g1)"/><stop offset="1" style="stop-color:var(--g2)"/></linearGradient></defs></svg><b>${Math.round(pp*100)}%</b></div><div class="stats"><div class="stat"><span>Total earning bulan ini</span><b>${usd(tot)}</b></div><div class="stat"><span>Target earning</span><b>${tg?usd(tg):'belum diisi'}</b></div><div class="stat"><span>Progres terhadap target</span><b>${Math.round(pp*100)}%</b></div><div class="stat"><span>Belum rilis (Payment Being Cleared)</span><b>${usd(pend)}</b></div></div>`;
 }
 function sadBurst(x,y){
   const L=document.createElement('div');L.style.cssText='position:fixed;left:0;top:0;width:100%;height:0;pointer-events:none;z-index:50';document.body.appendChild(L);
@@ -1091,25 +1107,27 @@ document.addEventListener('pointercancel',dEnd);
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&dragS&&dragS.on){dragS.newIdx=dragS.idx;dragS.order=dragS.list.map((_,i)=>i);dragS.slot=dragS.R[dragS.idx].top;dragS.list.forEach((x,k)=>{if(k!==dragS.idx)x.style.transform='translateY(0px)'});dEnd()}});
 
 /* ===== Order Progress ===== */
-let orders=[],inbox=[],ounsub=null,iunsub=null,oArm=null,oForm=null;
-const OLS='spica-orders',ILS='spica-inbox';
+let orders=[],inbox=[],outs=[],ounsub=null,iunsub=null,uunsub=null,oArm=null,oForm=null,oview='main';
+const OLS='spica-orders',ILS='spica-inbox',OUS='spica-outs';
 const lsGetA=k=>{try{return JSON.parse(localStorage.getItem(k)||'[]')}catch(e){return[]}};
 const PLATS=['VGen','Fiverr','Commission GG','Etsy','Market Lain'];
+const ppill=p=>p?`<span class="opill" style="background:${PCOL[p]||'#9ca3af'};color:#111">${esc(p)}</span>`:'–';
 const PCOL={'VGen':'#7ed957','Fiverr':'#1dbf73','Commission GG':'#a78bfa','Etsy':'#f1641e','Market Lain':'#9ca3af'};
 const STAT=['Making Brief','Sketch/Modeling','Preview Sketch/Modeling','Base Color'];
-const SCOL={'Making Brief':['#1f5f6b','#fff'],'Sketch/Modeling':['#fde7a6','#5a4300'],'Preview Sketch/Modeling':['#e5e7eb','#374151'],'Base Color':['#bcd4f6','#1d3b73'],'Done':['#1fc98a','#04281c'],'Place Order':['#bfe8cf','#14532d'],'Follow Up':['#fde7a6','#5a4300'],'Negotiation':['#f8c7dd','#6b1240']};
-const PRODS=['VTuber Model','Live2D Model','PNGTuber Model','Fullbody PNGTuber','Halfbody PNGTuber','Character Sheets','Character Illustration','Anime Illustration','Halfbody Illustration','Bust up Illustration','Animated Illustration','Anime PFP','Animated Eye Banner','Banner','Background','Background Illustration','Animated Background','Custom Inquiry'];
-const IST=['Place Order','Follow Up','Negotiation'];
+const SCOL={'Making Brief':['#1f5f6b','#fff'],'Sketch/Modeling':['#fde7a6','#5a4300'],'Preview Sketch/Modeling':['#e5e7eb','#374151'],'Base Color':['#bcd4f6','#1d3b73'],'Done':['#1fc98a','#04281c'],'Place Order':['#bfe8cf','#14532d'],'Follow Up':['#fde7a6','#5a4300'],'Negotiation':['#f8c7dd','#6b1240'],'Not Expected':['#d1d5db','#374151']};
+const PRODS=['VTuber Model','PNGTuber','Anime Illustration','Emotes','Background','Banner'];
+const IST=['Place Order','Follow Up','Negotiation','Not Expected'];
 const canon=t=>{t=(t||'').trim();if(!t)return t;const m=[...STAT,'Done',...IST].find(o=>o.toLowerCase()===t.toLowerCase());return m||t.charAt(0).toUpperCase()+t.slice(1)};
 const pill=(t,map)=>{if(!t)return '–';t=canon(t);const c=(map||SCOL)[t];const bg=Array.isArray(c)?c[0]:(c||'#9ca3af'),fg=Array.isArray(c)?c[1]:'#111';return `<span class="opill" style="background:${bg};color:${fg}">${esc(t)}</span>`};
 const rp=(v,r)=>'Rp'+fmt(Math.round((+v||0)*(+r||0)));
 const odm=d=>d?new Date(d+'T00:00').toLocaleDateString('id-ID',{day:'2-digit',month:'2-digit'}):'–';
 const odl=d=>d?new Date(d+'T00:00').toLocaleDateString('id-ID',{day:'numeric',month:'short'}):'–';
-function loadOL(){orders=lsGetA(OLS).filter(x=>x.month===month);inbox=lsGetA(ILS).filter(x=>x.month===month)}
+function loadOL(){orders=lsGetA(OLS).filter(x=>x.month===month);inbox=lsGetA(ILS).filter(x=>x.month===month);outs=lsGetA(OUS).filter(x=>x.month===month)}
 function subOrders(){
-  if(ounsub){ounsub();ounsub=null}if(iunsub){iunsub();iunsub=null}
+  if(ounsub){ounsub();ounsub=null}if(iunsub){iunsub();iunsub=null}if(uunsub){uunsub();uunsub=null}
   if(!dbh){loadOL();if(view==='order')render();return}
   ounsub=dbh.collection('orders').where('month','==',month).onSnapshot(sn=>{orders=sn.docs.map(x=>({...x.data(),id:x.id}));if(view==='order')render()},()=>{});
+  uunsub=dbh.collection('outs').where('month','==',month).onSnapshot(sn=>{outs=sn.docs.map(x=>({...x.data(),id:x.id}));if(view==='order')render()},()=>{});
   iunsub=dbh.collection('inbox').where('month','==',month).onSnapshot(sn=>{inbox=sn.docs.map(x=>({...x.data(),id:x.id}));if(view==='order')render()},()=>{});
 }
 async function oSave(c,ls,d){
@@ -1121,7 +1139,7 @@ async function oDel(c,ls,id){
   else{try{localStorage.setItem(ls,JSON.stringify(lsGetA(ls).filter(x=>x.id!==id)))}catch(e){}loadOL();render()}
 }
 const oCfg=()=>orders.find(o=>o.kind==='cfg')||{id:'cfg-'+month,month,kind:'cfg',rate:15000,target:0,targets:{}};
-const oList=()=>orders.filter(o=>o.kind!=='cfg').sort((a,b)=>(a.created||0)-(b.created||0));
+const oList=()=>orders.filter(o=>o.kind!=='cfg').sort((a,b)=>{const x=a.date||'9999',y=b.date||'9999';return x<y?-1:x>y?1:(a.created||0)-(b.created||0)});
 function cfgWrite(patch){
   const c=oCfg(),n={...c,...patch,id:'cfg-'+month,month,kind:'cfg'};
   const i=orders.findIndex(o=>o.id===n.id);if(i>=0)orders[i]=n;else orders.push(n);
@@ -1130,6 +1148,27 @@ function cfgWrite(patch){
 const eclr={};
 const clrBtn=(k,n,lbl)=>n?(oArm==='c'+k?`<button class="ic late" data-a="oclr" data-k="${k}">Yakin hapus ${n}?</button>`:`<button class="ic" data-a="oclr" data-k="${k}">${lbl}</button>`):'';
 function orderPage(){
+  const nav=`<div class="seg" style="margin:0 0 14px"><button class="btn${oview==='main'?' on':''}" data-a="oview" data-v="main">Order &amp; Inbox</button><button class="btn${oview==='outs'?' on':''}" data-a="oview" data-v="outs">Lemparan Pekerjaan</button></div>`;
+  return nav+(oview==='outs'?outsPage():orderPage0());
+}
+const UPAY=['Belum dibayar','Dibayar'],UCOL={'Dibayar':['#bff0cf','#0b4a24'],'Belum dibayar':['#fde7a6','#5a4300']};
+function outsPage(){
+  const U=[...outs].sort((a,b)=>(a.date||'').localeCompare(b.date||'')||(a.created||0)-(b.created||0));
+  const sm=a=>a.reduce((t,x)=>t+(+x.amount||0),0),tot=sm(U),paid=sm(U.filter(x=>x.paid==='Dibayar')),unp=tot-paid;
+  const inc=oList().reduce((t,o)=>t+(+o.value||0),0),rate=+oCfg().rate||0;
+  const sumT=`<div class="tw"><div class="tc"><b>Ringkasan Pengeluaran</b></div><div class="sc"><table class="otbl"><tbody>
+    <tr><td>Total pengeluaran lemparan</td><td class="num"><b>${usd(tot)}</b></td><td class="num sub">${rp(tot,rate)}</td></tr>
+    <tr><td>Sudah dibayar</td><td class="num">${usd(paid)}</td><td class="num sub">${rp(paid,rate)}</td></tr>
+    <tr><td>Belum dibayar</td><td class="num">${usd(unp)}</td><td class="num sub">${rp(unp,rate)}</td></tr>
+    <tr><td>Nilai order bulan ini</td><td class="num">${usd(inc)}</td><td class="num sub">${rp(inc,rate)}</td></tr>
+    <tr class="tot"><td><b>Sisa setelah pengeluaran</b></td><td class="num"><b>${usd(inc-tot)}</b></td><td class="num sub">${rp(inc-tot,rate)}</td></tr></tbody></table></div></div>`;
+  const ws=[...new Set(U.map(x=>x.worker||'–'))];
+  const byW=`<div class="tw"><div class="tc"><b>Per Penerima</b></div><div class="sc"><table class="otbl"><thead><tr><th>Dilempar ke</th><th class="num">Total</th><th class="num">Dibayar</th><th class="num">Belum</th></tr></thead><tbody>${ws.length?ws.map(w=>{const a=U.filter(x=>(x.worker||'–')===w),t=sm(a),pd=sm(a.filter(x=>x.paid==='Dibayar'));return `<tr><td>${esc(w)} <span class="sub">(${a.length})</span></td><td class="num">${usd(t)}</td><td class="num">${usd(pd)}</td><td class="num">${usd(t-pd)}</td></tr>`}).join(''):'<tr><td colspan="4" class="sub">Belum ada data.</td></tr>'}</tbody></table></div></div>`;
+  const rows=U.map((x,i)=>`<tr data-uid="${esc(x.id)}"><td>${i+1}</td><td>${odm(x.date)}</td><td>${esc(x.job)||'–'}</td><td>${esc(x.client)||'–'}</td><td>${esc(x.worker)||'–'}</td><td class="num">${usd(x.amount)}</td><td>${pill(x.paid||'Belum dibayar',UCOL)}</td><td class="bw">${esc(x.note)||'–'}</td><td class="ac"><button class="ic" data-a="uedit" data-id="${esc(x.id)}">Ubah</button></td></tr>`).join('');
+  const main=`<div class="tw"><div class="tc"><b>Daftar lemparan</b><span class="tcr">${U.length} pekerjaan ${clrBtn('u',U.length,'Hapus semua')}</span></div><div class="sc"><table class="otbl"><thead><tr><th>No</th><th>Tgl</th><th>Pekerjaan</th><th>Order / Klien</th><th>Dilempar ke</th><th class="num">Biaya (USD)</th><th>Status Bayar</th><th>Catatan</th><th></th></tr></thead><tbody>${rows||'<tr><td colspan="9" class="sub">Belum ada lemparan pekerjaan bulan ini.</td></tr>'}<tr class="tot"><td colspan="5"><b>Total</b></td><td class="num"><b>${usd(tot)}</b></td><td colspan="3"></td></tr></tbody></table></div></div>`;
+  return `<div class="ohead"><h2>Lemparan Pekerjaan ${esc(mlabel(month))}</h2><button class="btn" data-a="uadd">+ Tambah lemparan</button></div><div class="sub" style="margin:-4px 0 14px">Catat pekerjaan yang dilempar ke freelancer atau pihak luar agar pengeluaran studio terpantau.</div><div class="osum">${sumT}${byW}</div>${main}`;
+}
+function orderPage0(){
   const L=oList(),cfg=oCfg(),rate=+cfg.rate||0,tg=cfg.targets||{};
   const plats=[...new Set([...PLATS.slice(0,4),...L.map(o=>o.platform).filter(Boolean),...inbox.map(o=>o.platform).filter(Boolean)])];
   const ttg=etarget()||+cfg.target||0;
@@ -1141,7 +1180,7 @@ function orderPage(){
   const d=`<div class="tw"><div class="tc"><b>Total Done (Auto)</b></div><div class="sc"><table><thead><tr><th>Platform</th><th class="num">Total</th><th class="num">Earn</th><th class="num">Rupiah</th></tr></thead><tbody>${plats.map(p=>{const a=byP(dn,p);return `<tr><td>${pr(p)}</td><td class="num">${a.length}</td><td class="num">${usd(sum(a))}</td><td class="num">${rp(sum(a),rate)}</td></tr>`}).join('')}<tr class="tot"><td>Total</td><td class="num">${dn.length}</td><td class="num">${usd(sum(dn))}</td><td class="num">${rp(sum(dn),rate)}</td></tr></tbody></table></div><div class="oadd"><span>Target bulan ini</span><b title="Otomatis: Target earning di halaman Earning">${usd(ttg)}</b><span>= ${rp(ttg,rate)}</span><span class="sub" style="font-size:11px">dari target Earning</span><span style="margin-left:auto">Kurs Rp</span><input type="number" step="any" min="0" value="${rate}" data-act="ocfg" data-f="rate" aria-label="Kurs" style="width:90px;border:1px solid var(--ln);background:var(--bg);border-radius:8px;padding:4px 8px;color:var(--ink);text-align:right"></div></div>`;
   const names=[...new Set([...Object.keys(tg),...L.map(o=>o.admin).filter(Boolean)])];
   const tv=`<div class="tw"><div class="tc"><b>Team Value</b></div><div class="sc"><table><thead><tr><th>Talent</th><th class="num">Proses</th><th class="num">Nilai</th><th class="num">Done</th><th class="num">Nilai</th><th class="num">Target</th><th></th></tr></thead><tbody>${names.map(n=>{const a=proc.filter(o=>o.admin===n),b=dn.filter(o=>o.admin===n);return `<tr><td>${esc(n)}</td><td class="num">${a.length}</td><td class="num">${usd(sum(a))}</td><td class="num">${b.length}</td><td class="num">${usd(sum(b))}</td><td class="num"><input type="number" step="any" min="0" value="${+tg[n]||0}" data-act="otg" data-name="${esc(n)}" aria-label="Target ${esc(n)}"></td><td class="ac">${oArm==='t'+n?`<button class="ic late" data-a="otdel" data-name="${esc(n)}">Yakin?</button>`:`<button class="ic" data-a="otdel" data-name="${esc(n)}">Hapus</button>`}</td></tr>`}).join('')||'<tr><td colspan="7" class="sub">Belum ada talent. Tambahkan di bawah.</td></tr>'}<tr class="tot"><td>Total</td><td class="num">${proc.length}</td><td class="num">${usd(sum(proc))}</td><td class="num">${dn.length}</td><td class="num">${usd(sum(dn))}</td><td class="num">${usd(Object.values(tg).reduce((s,v)=>s+(+v||0),0))}</td><td></td></tr></tbody></table></div><div class="oadd"><select id="o-tp"><option value="">Tambah talent…</option>${knownPics().filter(n=>!names.includes(n)).map(n=>`<option>${esc(n)}</option>`).join('')}<option value="__new">+ Talent baru…</option></select><input id="o-tn" placeholder="Nama talent, lalu Enter" maxlength="30" hidden style="border:1px solid var(--ln);background:var(--bg);border-radius:8px;padding:4px 8px;color:var(--ink);width:170px"></div></div>`;
-  const rows=L.map((o,i)=>{const lt=o.deadline&&o.deadline<today()&&!o.done;return `<tr class="${o.done?'odone':''}" data-oid="${esc(o.id)}"><td>${i+1}</td><td>${odm(o.date)}</td><td>${o.platform?pr(o.platform):'–'}</td><td>${esc(o.account)||'–'}</td><td>${esc(o.client)||'–'}</td><td class="bw">${esc(o.brief)||'–'}</td><td>${esc(o.product)||'–'}</td><td>${esc(o.exec)||'–'}</td><td>${esc(o.admin)||'–'}</td><td class="${lt?'late':''}">${odl(o.deadline)}${lt?' (lewat)':''}</td><td class="num">${usd(o.value)}</td><td>${pill(o.done?'Done':o.status)}</td><td><button class="chk ${o.done?'on':''}" data-a="otog" data-id="${esc(o.id)}" aria-label="Tandai done">${o.done?'✓':''}</button></td><td class="ac"><button class="ic" data-a="oedit" data-id="${esc(o.id)}">Ubah</button></td></tr>`}).join('');
+  const rows=L.map((o,i)=>{const lt=o.deadline&&o.deadline<today()&&!o.done;return `<tr class="${o.done?'odone':''}" data-oid="${esc(o.id)}"><td>${i+1}</td><td>${odm(o.date)}</td><td>${o.platform?pr(o.platform):'–'}</td><td>${esc(o.account)||'–'}</td><td>${esc(o.client)||'–'}</td><td class="bw">${esc(o.brief)||'–'}</td><td>${esc(o.product)||'–'}</td><td>${esc(o.exec)||'–'}</td><td>${esc(o.admin)||'–'}</td><td class="${lt?'late':''}">${dlBadge(o.deadline,odl(o.deadline),o.done)}</td><td class="num">${usd(o.value)}</td><td>${pill(o.done?'Done':o.status)}</td><td><button class="chk ${o.done?'on':''}" data-a="otog" data-id="${esc(o.id)}" aria-label="Tandai done">${o.done?'✓':''}</button></td><td class="ac"><button class="ic" data-a="oedit" data-id="${esc(o.id)}">Ubah</button></td></tr>`}).join('');
   const ot=`<div class="ohead"><h2>Order Progress ${esc(mlabel(month))}</h2><button class="btn" data-a="oadd">+ Tambah order</button></div><div class="tw"><div class="tc"><b>Daftar order</b><span class="tcr">${L.length} order ${clrBtn('o',L.length,'Hapus semua')}</span></div><div class="sc"><table class="otbl"><thead><tr><th>No</th><th>Tgl Order</th><th>Platform</th><th>Akun</th><th>Klien</th><th>Brief</th><th>Produk</th><th>Pelaksana</th><th>Admin</th><th>Deadline</th><th class="num">Real Value</th><th>Status</th><th>Done</th><th></th></tr></thead><tbody>${rows||'<tr><td colspan="14" class="sub emp">Belum ada order. Klik "+ Tambah order".</td></tr>'}</tbody></table></div></div>`;
   const wkOf=d=>{const n=+(d||'').slice(8,10)||1;return n<=7?0:n<=14?1:n<=21?2:3};
   const WN=['Minggu pertama','Minggu kedua','Minggu ketiga','Minggu keempat'];
@@ -1153,9 +1192,14 @@ function orderPage(){
 }
 const oAccts=()=>[...new Set([...orders.map(o=>o.account),...inbox.map(o=>o.account)].filter(Boolean))];
 function oOpen(kind,id){
-  const cur=(kind==='order'?orders:inbox).find(x=>x.id===id)||{};
+  const cur=(kind==='order'?orders:kind==='out'?outs:inbox).find(x=>x.id===id)||{};
   const dd=cur.date||(today().slice(0,7)===month?today():month+'-01');
-  const F=kind==='order'?[
+  const F=kind==='out'?[
+    ['date','Tgl','date',dd],['job','Pekerjaan','text',cur.job||''],
+    ['client','Order / Klien','text',cur.client||''],['worker','Dilempar ke','list',cur.worker||'',[...new Set(outs.map(o=>o.worker).filter(Boolean))]],
+    ['amount','Biaya (USD)','number',cur.amount??''],['paid','Status bayar','sel',cur.paid||'Belum dibayar',UPAY],
+    ['note','Catatan','text',cur.note||'','w2']
+  ]:kind==='order'?[
     ['date','Tgl order','date',dd],['platform','Platform','sel',cur.platform||'',[...new Set([...PLATS,cur.platform].filter(Boolean))]],
     ['account','Akun','acct',cur.account||''],['client','Klien','text',cur.client||''],
     ['brief','Brief','text',cur.brief||'','w2'],['product','Produk','sel',cur.product||'',[...new Set([...PRODS,...orders.map(o=>o.product).filter(Boolean)])]],
@@ -1170,7 +1214,7 @@ function oOpen(kind,id){
     ['platform','Platform','sel',cur.platform||'',[...new Set([...PLATS,cur.platform].filter(Boolean))]],['account','Akun','acct',cur.account||'']
   ];
   oForm={kind,id:cur.id||null,F,cur};dArm=0;{const b=$('#o-del');b.hidden=!cur.id;b.textContent='Hapus'}
-  $('#o-h').textContent=(cur.id?'Ubah ':'Tambah ')+(kind==='order'?'order':'inbox');
+  $('#o-h').textContent=(cur.id?'Ubah ':'Tambah ')+(kind==='order'?'order':kind==='out'?'lemparan':'inbox');
   $('#o-f').innerHTML=F.map(([k,l,t,v,x])=>{
     const w=(t==='text'&&x==='w2')?' class="w2"':'';
     if(t==='acct'){
@@ -1206,9 +1250,10 @@ function oSubmit(){
   if(d.name==='__newc')d.name=($('#o-cli2').value||'').trim();
   if(oForm.kind==='order'&&!d.client&&!d.brief){toast('Isi klien atau brief dulu');return}
   if(oForm.kind==='inbox'&&!d.name){toast('Isi nama dulu');return}
+  if(oForm.kind==='out'&&!d.job&&!d.worker){toast('Isi pekerjaan atau penerima dulu');return}
   const base=oForm.cur||{};
-  const doc={...base,...d,id:oForm.id||newId(),month,kind:oForm.kind==='order'?'order':'inbox',created:base.created||Date.now()};
-  if(oForm.kind==='order'){doc.done=!!base.done;oSave('orders',OLS,doc)}else oSave('inbox',ILS,doc);
+  const doc={...base,...d,id:oForm.id||newId(),month,kind:oForm.kind==='order'?'order':oForm.kind==='out'?'out':'inbox',created:base.created||Date.now()};
+  if(oForm.kind==='order'){doc.done=!!base.done;oSave('orders',OLS,doc)}else if(oForm.kind==='out')oSave('outs',OUS,doc);else oSave('inbox',ILS,doc);
   $('#ov9').hidden=true;oForm=null;
 }
 document.addEventListener('keydown',e=>{
