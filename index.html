@@ -732,7 +732,7 @@ document.addEventListener('click',e=>{
   else if(a==='iedit')oOpen('inbox',b.dataset.id);
   else if(a==='oclose'){$('#ov9').hidden=true;oForm=null}
   else if(a==='osave')oSubmit();
-  else if(a==='otog'){const o=orders.find(x=>x.id===b.dataset.id);if(o){const n={...o,done:!o.done};oSave('orders',OLS,n);const i=orders.findIndex(x=>x.id===n.id);orders[i]=n;render();if(n.done)toast('Order selesai! Mantap!')}}
+  else if(a==='otog'){const o=orders.find(x=>x.id===b.dataset.id);if(o){const n={...o,done:!o.done};if(!n.done&&n.status==='Done')n.status='Rendering';if(n.done)n.status='Done';oSave('orders',OLS,n);const i=orders.findIndex(x=>x.id===n.id);orders[i]=n;render();if(n.done)toast('Order selesai! Mantap!')}}
   else if(a==='otadd'){const v=$('#o-tp').value;if(!v){toast('Pilih talent dulu dari daftar');return}const c=oCfg();cfgWrite({targets:{...(c.targets||{}),[v]:(c.targets||{})[v]||0}});render()}
   else if(a==='ddel'||a==='xdel'||a==='oxdel'){if(!dArm){dArm=1;b.textContent='Yakin hapus?';return}dArm=0;
     if(a==='ddel'){$('#ov').hidden=true;const k=editId;armed=null;remove(k)}
@@ -1113,8 +1113,8 @@ const lsGetA=k=>{try{return JSON.parse(localStorage.getItem(k)||'[]')}catch(e){r
 const PLATS=['VGen','Fiverr','Commission GG','Etsy','Market Lain'];
 const ppill=p=>p?`<span class="opill" style="background:${PCOL[p]||'#9ca3af'};color:#111">${esc(p)}</span>`:'–';
 const PCOL={'VGen':'#7ed957','Fiverr':'#1dbf73','Commission GG':'#a78bfa','Etsy':'#f1641e','Market Lain':'#9ca3af'};
-const STAT=['Making Brief','Sketch/Modeling','Preview Sketch/Modeling','Base Color'];
-const SCOL={'Making Brief':['#1f5f6b','#fff'],'Sketch/Modeling':['#fde7a6','#5a4300'],'Preview Sketch/Modeling':['#e5e7eb','#374151'],'Base Color':['#bcd4f6','#1d3b73'],'Done':['#1fc98a','#04281c'],'Place Order':['#bfe8cf','#14532d'],'Follow Up':['#fde7a6','#5a4300'],'Negotiation':['#f8c7dd','#6b1240'],'Not Expected':['#d1d5db','#374151']};
+const STAT=['Making Brief','Sketch/Modeling','Preview Sketch/Modeling','Base Color','Cutting','Rigging','Animasi','Rendering','Done'];
+const SCOL={'Making Brief':['#1f5f6b','#fff'],'Sketch/Modeling':['#fde7a6','#5a4300'],'Preview Sketch/Modeling':['#e5e7eb','#374151'],'Base Color':['#bcd4f6','#1d3b73'],'Done':['#1fc98a','#04281c'],'Cutting':['#d8c8fb','#3b1d78'],'Rigging':['#fbc6e0','#7a1048'],'Animasi':['#ffd0b0','#7a2e05'],'Rendering':['#a8e6ee','#0b4a55'],'Place Order':['#bfe8cf','#14532d'],'Follow Up':['#fde7a6','#5a4300'],'Negotiation':['#f8c7dd','#6b1240'],'Not Expected':['#d1d5db','#374151']};
 const PRODS=['VTuber Model','PNGTuber','Anime Illustration','Emotes','Background','Banner'];
 const IST=['Place Order','Follow Up','Negotiation','Not Expected'];
 const canon=t=>{t=(t||'').trim();if(!t)return t;const m=[...STAT,'Done',...IST].find(o=>o.toLowerCase()===t.toLowerCase());return m||t.charAt(0).toUpperCase()+t.slice(1)};
@@ -1253,7 +1253,7 @@ function oSubmit(){
   if(oForm.kind==='out'&&!d.job&&!d.worker){toast('Isi pekerjaan atau penerima dulu');return}
   const base=oForm.cur||{};
   const doc={...base,...d,id:oForm.id||newId(),month,kind:oForm.kind==='order'?'order':oForm.kind==='out'?'out':'inbox',created:base.created||Date.now()};
-  if(oForm.kind==='order'){doc.done=!!base.done;oSave('orders',OLS,doc)}else if(oForm.kind==='out')oSave('outs',OUS,doc);else oSave('inbox',ILS,doc);
+  if(oForm.kind==='order'){doc.done=doc.status==='Done'?true:(base.done&&base.status==='Done'?false:!!base.done);oSave('orders',OLS,doc)}else if(oForm.kind==='out')oSave('outs',OUS,doc);else oSave('inbox',ILS,doc);
   $('#ov9').hidden=true;oForm=null;
 }
 document.addEventListener('keydown',e=>{
