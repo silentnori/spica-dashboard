@@ -501,6 +501,13 @@ body{font-size:15px}
 :root[data-ui="glass"] .glens.drag::after{opacity:.35}
 :root[data-ui="glass"] .tab,:root[data-ui="glass"] .tab:active,:root[data-ui="glass"] .tab:focus,:root[data-ui="glass"] .tab:focus-visible{outline:none;box-shadow:none!important;text-shadow:none!important;filter:none!important}
 :root[data-ui="glass"] .tabs.dragging .tab.under{color:var(--ink)!important}
+
+:root[data-ui="glass"] .tw,:root[data-ui="glass"] .grp{will-change:auto;transform:none}
+:root[data-ui="glass"] .hero,:root[data-ui="glass"] .tabs,:root[data-ui="glass"] .dlg{will-change:backdrop-filter}
+@media (prefers-reduced-motion:no-preference){
+:root[data-ui="glass"] body::before{will-change:transform;animation-timing-function:steps(70,end)!important;contain:strict;backface-visibility:hidden}
+}
+:root[data-ui="glass"] .tw,:root[data-ui="glass"] .grp,:root[data-ui="glass"] .hero{contain:layout style}
 </style>
 </head>
 <body>
@@ -1049,13 +1056,12 @@ function syncAcc(){
   document.querySelectorAll('.seg [data-m]').forEach(x=>x.classList.toggle('on',x.dataset.m===S.cm));
 }
 document.addEventListener('input',e=>{const t=e.target.id;if(t==='s-c1'||t==='s-c2'){if(t==='s-c1')S.c1=e.target.value;else S.c2=e.target.value;saveS();applyAccent();syncAcc()}});
-let S={confetti:true,cheer:true,studio:'Spica Studio',c1:'#12307a',c2:'#2f63d6',cm:'solid',ui:'retro',gc:'color'};
+let S={confetti:true,cheer:true,studio:'Spica Studio',c1:'#ff3475',c2:'#ff86ad',cm:'grad',ui:'orig',gc:'color'};
 const UIDEF={orig:{c1:'#ff3475',c2:'#ff86ad',cm:'grad'},retro:{c1:'#12307a',c2:'#2f63d6',cm:'solid'},glass:{c1:'#3b82f6',c2:'#22d3ee',cm:'grad'}};
 const applyUI=()=>{const r=document.getElementById('retroCss');if(r)r.disabled=S.ui!=='retro';const g=document.getElementById('glassCss');if(g)g.disabled=S.ui!=='glass';document.documentElement.dataset.ui=S.ui;document.documentElement.dataset.gc=S.gc||'color';{const gr=document.getElementById('gcrow');if(gr)gr.hidden=S.ui!=='glass';document.querySelectorAll('.seg [data-g]').forEach(x=>x.classList.toggle('on',x.dataset.g===(S.gc||'color')))}if(window.lensPos)setTimeout(lensPos,30);if(window.lgRefresh)setTimeout(lgRefresh,40);document.querySelectorAll('.seg [data-u]').forEach(x=>x.classList.toggle('on',x.dataset.u===S.ui))};
 function setUI(u,reset){S.ui=u;if(reset)Object.assign(S,UIDEF[u]);saveS();applyUI();applyAccent();syncAcc()}
-try{S={...S,...JSON.parse(localStorage.getItem('spica-set')||'{}')}}catch(e){}
+try{const sv=JSON.parse(localStorage.getItem('spica-set')||'{}');S={...S,...sv};if(!sv.ui&&sv.c1==='#12307a'&&sv.c2==='#2f63d6'){S.c1='#ff3475';S.c2='#ff86ad';S.cm='grad'}}catch(e){}
 const saveS=()=>{try{localStorage.setItem('spica-set',JSON.stringify(S))}catch(e){}};
-try{if(localStorage.getItem('spica-ui')!=='retro1'){S.c1='#12307a';S.c2='#2f63d6';S.cm='solid';saveS();localStorage.setItem('spica-ui','retro1')}}catch(e){}
 function applyS(){applyUI();document.querySelector('h1').textContent='Target & KPI '+S.studio;applyAccent()}
 applyS();
 const segSync=()=>document.querySelectorAll('.seg [data-t]').forEach(x=>x.classList.toggle('on',x.dataset.t===document.documentElement.dataset.theme));
@@ -1699,7 +1705,7 @@ async function migrateToSheet(sdb,p){
   let defs=null;const cache=new Map();let n=0;
   const ensure=()=>{if(defs)return;const sv=document.createElementNS('http://www.w3.org/2000/svg','svg');sv.setAttribute('width','0');sv.setAttribute('height','0');sv.style.cssText='position:absolute;pointer-events:none';defs=document.createElementNS('http://www.w3.org/2000/svg','defs');sv.appendChild(defs);document.body.appendChild(sv)};
   function mapURL(W,H,R,B,PW){PW=PW||2.4;
-    const sc=.5,w=Math.max(2,Math.round(W*sc)),h=Math.max(2,Math.round(H*sc)),cv=document.createElement('canvas');cv.width=w;cv.height=h;
+    const sc=W*H>240000?.25:.5,w=Math.max(2,Math.round(W*sc)),h=Math.max(2,Math.round(H*sc)),cv=document.createElement('canvas');cv.width=w;cv.height=h;
     const cx=cv.getContext('2d'),im=cx.createImageData(w,h),d=im.data,hw=W/2,hh=H/2,rr=Math.min(R,hw,hh);
     for(let y=0;y<h;y++)for(let x=0;x<w;x++){
       const px=(x+.5)/sc-hw,py=(y+.5)/sc-hh,ax=Math.abs(px),ay=Math.abs(py),qx=ax-(hw-rr),qy=ay-(hh-rr);
@@ -1738,7 +1744,9 @@ async function migrateToSheet(sdb,p){
   }
   function clear(){document.querySelectorAll('[data-lg]').forEach(el=>{el.style.removeProperty('backdrop-filter');el.style.removeProperty('-webkit-backdrop-filter');delete el.dataset.lg})}
   let pend=0;const ro=OK&&window.ResizeObserver?new ResizeObserver(()=>sched()):null;
-  function scan(){pend=0;if(!OK||!isG()){clear();return}document.querySelectorAll(SEL).forEach(el=>{if(ro&&!el._lgo){ro.observe(el);el._lgo=1}apply(el)})}
+  const io=window.IntersectionObserver?new IntersectionObserver(es=>{let ch=false;es.forEach(e=>{const v=e.isIntersecting;if(e.target._vis!==v){e.target._vis=v;ch=true}});if(ch)sched()},{rootMargin:'300px 0px'}):null;
+  function off(el){if(el.dataset.lg){el.style.removeProperty('backdrop-filter');el.style.removeProperty('-webkit-backdrop-filter');delete el.dataset.lg}}
+  function scan(){pend=0;if(!OK||!isG()){clear();return}document.querySelectorAll(SEL).forEach(el=>{if(ro&&!el._lgo){ro.observe(el);el._lgo=1}if(io&&!el._igo){io.observe(el);el._igo=1}if(el._vis===false)off(el);else apply(el)})}
   function sched(){if(pend)return;pend=setTimeout(scan,90)}
   window.lgRefresh=()=>{if(!isG())clear();sched()};
   if(OK){new MutationObserver(()=>{if(isG())scan()}).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['hidden']});window.addEventListener('resize',sched);setTimeout(sched,300)}
