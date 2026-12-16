@@ -324,6 +324,17 @@ table th+th,table td+td{border-left:1px solid var(--ln)}
 .nbtn,.stg,.tgl{transition:transform .35s cubic-bezier(.34,1.56,.64,1)}
 .nbtn:active,.stg:active,.tgl:active{transform:scale(.9)}
 @media (prefers-reduced-motion:reduce){.ov:not([hidden]),.ov:not([hidden]) .dlg,.ov.closing,.ov.closing .dlg{animation:none!important}}
+
+.pdw{position:relative}
+.pdt{display:block;width:100%;text-align:left;background:var(--bg);color:var(--ink);border:1px solid var(--ln);border-radius:10px;padding:10px 34px 10px 12px;font:inherit;cursor:pointer;position:relative;margin-top:4px}
+.pdt::after{content:'▾';position:absolute;right:12px;top:50%;transform:translateY(-50%);color:var(--mu)}
+.pdl{position:absolute;left:0;right:0;top:100%;z-index:30;margin-top:4px;background:var(--sf);border:1px solid var(--ln);border-radius:12px;box-shadow:0 12px 30px rgba(0,0,0,.4);max-height:240px;overflow:auto;padding:4px}
+.pdl[hidden]{display:none}
+.pdi{display:flex;align-items:center;gap:2px}
+.pds{flex:1;text-align:left;background:transparent;border:0;color:var(--ink);font:inherit;padding:9px 10px;border-radius:8px;cursor:pointer}
+.pds:hover,.pdi:hover{background:rgba(127,127,127,.18)}.pds.on{color:var(--ac2);font-weight:700}.pds.nw{color:var(--ac2)}
+.pdx{flex:none;min-width:30px;height:30px;border:0;background:transparent;color:var(--mu);font:inherit;font-size:18px;line-height:1;border-radius:8px;cursor:pointer;padding:0 6px}
+.pdx:hover{color:#ff5c7a;background:rgba(255,92,122,.15)}.pdx.arm{color:#fff;background:#e0314f;font-size:12px;font-weight:700}
 </style>
 <style id="retroCss">
 /* sudut kotak (tanpa rounded corner) */
@@ -776,6 +787,7 @@ const knownPics=()=>{let s=[];try{s=JSON.parse(localStorage.getItem('spica-pics'
 const updPic=()=>{$('#f-po').hidden=$('#f-p').value!=='__new'};
 const fillPic=cur=>{const l=knownPics();if(cur&&!l.includes(cur))l.push(cur);$('#f-p').innerHTML='<option value="">Belum ditentukan</option>'+l.map(p=>`<option>${esc(p)}</option>`).join('')+'<option value="__new">+ PIC baru...</option>';$('#f-p').value=cur||'';$('#f-po').value='';updPic()};
 const picVal=()=>{const v=$('#f-p').value,r=v==='__new'?$('#f-po').value.trim():v;if(r&&!PICS.includes(r)){try{const s=JSON.parse(localStorage.getItem('spica-pics')||'[]');if(!s.includes(r))localStorage.setItem('spica-pics',JSON.stringify([...s,r]))}catch(e){}}return r};
+document.addEventListener('click',e=>{const l=document.getElementById('o-pdl');if(l&&!l.hidden&&!e.target.closest('.pdw'))l.hidden=true});
 document.addEventListener('change',e=>{if(e.target.id==='f-p')updPic()});
 const applyTh=t=>{document.documentElement.dataset.theme=t;applyAccent();$('#thm').title=t==='light'?'Ganti ke mode gelap':'Ganti ke mode terang';try{localStorage.setItem('spica-theme',t)}catch(e){}};
 const dlTip=document.createElement('div');dlTip.id='dltip';document.body.appendChild(dlTip);
@@ -939,6 +951,12 @@ document.addEventListener('click',e=>{
   else if(a==='oadd')oOpen('order');
   else if(a==='uadd')oOpen('out');
   else if(a==='uedit')oOpen('out',b.dataset.id);
+  else if(a==='pdtog'){const l=$('#o-pdl');l.hidden=!l.hidden;if(!l.hidden){const d=b.closest('.dlg')||document.body,sp=d.getBoundingClientRect().bottom-b.getBoundingClientRect().bottom-14;l.style.maxHeight=Math.max(120,Math.min(240,sp))+'px'}}
+  else if(a==='pdsel')pdPick(b.dataset.v)
+  else if(a==='pdx'){const v=b.dataset.v;
+    if(pdArm!==v){pdArm=v;b.textContent='Hapus?';b.classList.add('arm');clearTimeout(pdDel.t);pdDel.t=setTimeout(()=>{pdArm=null;b.textContent='×';b.classList.remove('arm')},3000);return}
+    pdArm=null;const pc=prodCfg();oSave('tl',TLS,{...pc,removed:[...new Set([...(pc.removed||[]),v])]});
+    const row=b.closest('.pdi');if(row)row.remove();if($('#o-pd').value===v)pdPick('');toast('Produk “'+v+'” dihapus dari daftar')}
   else if(a==='tladd')oOpen('tl');
   else if(a==='tlday'){const n=+b.dataset.d;tday=n===0?today():shiftD(tdDay(),n);render()}
   else if(a==='tldone'){const t=tls.find(x=>x.id===b.dataset.id);if(t){if(t.kind==='rt'){const r={...(t.rdone||{})},d=tdDay();if(r[d])delete r[d];else r[d]=true;oSave('tl',TLS,{...t,rdone:r})}else oSave('tl',TLS,{...t,done:!t.done})}}
@@ -1339,6 +1357,11 @@ const PCOL={'VGen':'#7ed957','Fiverr':'#1dbf73','Commission GG':'#a78bfa','Etsy'
 const STAT=['Making Brief','Sketch/Modeling','Preview Sketch/Modeling','Base Color','Cutting','Rigging','Animasi','Rendering','Done'];
 const SCOL={'Making Brief':['#1f5f6b','#fff'],'Sketch/Modeling':['#fde7a6','#5a4300'],'Preview Sketch/Modeling':['#e5e7eb','#374151'],'Base Color':['#bcd4f6','#1d3b73'],'Done':['#1fc98a','#04281c'],'Cutting':['#d8c8fb','#3b1d78'],'Rigging':['#fbc6e0','#7a1048'],'Animasi':['#ffd0b0','#7a2e05'],'Rendering':['#a8e6ee','#0b4a55'],'Place Order':['#bfe8cf','#14532d'],'Follow Up':['#fde7a6','#5a4300'],'Negotiation':['#f8c7dd','#6b1240'],'Not Expected':['#d1d5db','#374151']};
 const PRODS=['VTuber Model','PNGTuber','Anime Illustration','Emotes','Background','Banner'];
+const prodCfg=()=>tls.find(t=>t.kind==='cfgp')||{id:'cfg-prods',month:'0000-00',kind:'cfgp',removed:[]};
+const prodOpts=(used,cur)=>{const rm=prodCfg().removed||[];return [...new Set([...PRODS,...used.filter(Boolean)])].filter(p=>!rm.includes(p)||p===cur)};
+let pdArm=null;const pdDel={t:0};
+const pdItems=(list,v)=>`<div class="pdi"><button type="button" class="pds${v?'':' on'}" data-a="pdsel" data-v="">—</button></div>`+list.map(o=>`<div class="pdi"><button type="button" class="pds${o===v?' on':''}" data-a="pdsel" data-v="${esc(o)}">${esc(o)}</button><button type="button" class="pdx" data-a="pdx" data-v="${esc(o)}" title="Hapus produk dari daftar" aria-label="Hapus ${esc(o)}">×</button></div>`).join('')+`<div class="pdi"><button type="button" class="pds nw" data-a="pdsel" data-v="__newp">+ Produk baru…</button></div>`;
+function pdPick(v){const h=$('#o-pd'),t=$('#o-pdt'),n=$('#o-pd2');h.value=v;t.textContent=v==='__newp'?'+ Produk baru…':(v||'—');$('#o-pdl').hidden=true;n.hidden=v!=='__newp';if(!n.hidden)n.focus();document.querySelectorAll('#o-pdl .pds').forEach(x=>x.classList.toggle('on',x.dataset.v===v))}
 const IST=['Place Order','Follow Up','Negotiation','Not Expected'];
 const canon=t=>{t=(t||'').trim();if(!t)return t;const m=[...STAT,'Done',...IST].find(o=>o.toLowerCase()===t.toLowerCase());return m||t.charAt(0).toUpperCase()+t.slice(1)};
 const pill=(t,map)=>{if(!t)return '–';t=canon(t);const c=(map||SCOL)[t];const bg=Array.isArray(c)?c[0]:(c||'#9ca3af'),fg=Array.isArray(c)?c[1]:'#111';return `<span class="opill" style="background:${bg};color:${fg}">${esc(t)}</span>`};
@@ -1471,13 +1494,13 @@ function oOpen(kind,id){
   ]:kind==='order'?[
     ['date','Tgl order','date',dd],['platform','Platform','sel',cur.platform||'',[...new Set([...PLATS,cur.platform].filter(Boolean))]],
     ['account','Akun','acct',cur.account||''],['client','Klien','text',cur.client||''],
-    ['brief','Brief','text',cur.brief||'','w2'],['product','Produk','sel',cur.product||'',[...new Set([...PRODS,...orders.map(o=>o.product).filter(Boolean)])]],
+    ['brief','Brief','text',cur.brief||'','w2'],['product','Produk','sel',cur.product||'',prodOpts(orders.map(o=>o.product),cur.product)],
     ['exec','Pelaksana','list',cur.exec||'',['Team','Freelance Luar']],['admin','Admin','sel',cur.admin||'',knownPics()],
     ['deadline','Deadline','date',cur.deadline||''],['value','Real Value (USD)','number',cur.value??''],
     ['status','Status','sel',canon(cur.status),[...new Set([...STAT,...orders.map(o=>canon(o.status)).filter(Boolean)])]]
   ]:[
     ['date','Tgl','date',dd],['name','Nama','text',cur.name||''],
-    ['product','Produk','sel',cur.product||'',[...new Set([...PRODS,...inbox.map(o=>o.product).filter(Boolean)])]],['status','Status','sel',canon(cur.status),[...new Set([...IST,...inbox.map(o=>canon(o.status)).filter(Boolean)])]],
+    ['product','Produk','sel',cur.product||'',prodOpts(inbox.map(o=>o.product),cur.product)],['status','Status','sel',canon(cur.status),[...new Set([...IST,...inbox.map(o=>canon(o.status)).filter(Boolean)])]],
     ['est','Estimasi (USD)','number',cur.est??''],['budget','Budget klien (USD)','number',cur.budget??''],
     ['agreed','Agreed (USD)','number',cur.agreed??''],['real','Real (USD)','number',cur.real??''],
     ['platform','Platform','sel',cur.platform||'',[...new Set([...PLATS,cur.platform].filter(Boolean))]],['account','Akun','acct',cur.account||'']
@@ -1496,7 +1519,7 @@ function oOpen(kind,id){
     }
     if(t==='cli'){const cs=[...new Set([...orders.map(o=>o.client),...inbox.map(o=>o.name),v].map(x=>(x||'').trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b));
       return `<label>${l}<select data-of="${k}" id="o-cli"><option value="">— Pilih klien —</option>${cs.map(c=>`<option${c===v?' selected':''}>${esc(c)}</option>`).join('')}<option value="__newc">+ Klien baru…</option></select><input id="o-cli2" placeholder="Nama klien baru" maxlength="80" hidden style="margin-top:6px"></label>`}
-    if(t==='sel'&&k==='product')return `<label>${l}<select data-of="${k}" id="o-pd"><option value="">—</option>${(x||[]).map(o=>`<option${o===v?' selected':''}>${esc(o)}</option>`).join('')}<option value="__newp">+ Produk baru…</option></select><input id="o-pd2" placeholder="Nama produk baru" maxlength="80" hidden style="margin-top:6px"></label>`;
+    if(t==='sel'&&k==='product')return `<label class="pdw">${l}<input type="hidden" data-of="${k}" id="o-pd" value="${esc(v)}"><button type="button" class="pdt" id="o-pdt" data-a="pdtog">${esc(v)||'—'}</button><div class="pdl" id="o-pdl" hidden>${pdItems(x||[],v)}</div><input id="o-pd2" placeholder="Nama produk baru" maxlength="80" hidden style="margin-top:6px"></label>`;
     if(t==='sel')return `<label>${l}<select data-of="${k}"><option value="">—</option>${(x||[]).map(o=>`<option${o===v?' selected':''}>${esc(o)}</option>`).join('')}</select></label>`;
     if(t==='list')return `<label>${l}<input data-of="${k}" list="dlo-${k}" value="${esc(v)}" autocomplete="off"><datalist id="dlo-${k}">${(x||[]).map(o=>`<option value="${esc(o)}">`).join('')}</datalist></label>`;
     if(t==='number')return `<label>${l}<input type="number" step="any" min="0" data-of="${k}" value="${v}"></label>`;
@@ -1514,7 +1537,7 @@ function oSubmit(){
   if(!oForm)return;autoReal();const d={};
   document.querySelectorAll('#o-f [data-of]').forEach(e=>{d[e.dataset.of]=e.type==='number'?(e.value===''?0:Math.max(0,+e.value||0)):e.value.trim()});
   if(d.account==='__new')d.account=($('#o-acc2').value||'').trim();
-  if(d.product==='__newp')d.product=($('#o-pd2').value||'').trim();
+  if(d.product==='__newp'){d.product=($('#o-pd2').value||'').trim();const pc=prodCfg();if(d.product&&(pc.removed||[]).includes(d.product))oSave('tl',TLS,{...pc,removed:pc.removed.filter(x=>x!==d.product)})}
   if(d.client==='__newc')d.client=($('#o-cli2').value||'').trim();
   if(d.name==='__newc')d.name=($('#o-cli2').value||'').trim();
   if(oForm.kind==='order'&&!d.client&&!d.brief){toast('Isi klien atau brief dulu');return}
