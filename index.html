@@ -335,6 +335,14 @@ table th+th,table td+td{border-left:1px solid var(--ln)}
 .pds:hover,.pdi:hover{background:rgba(127,127,127,.18)}.pds.on{color:var(--ac2);font-weight:700}.pds.nw{color:var(--ac2)}
 .pdx{flex:none;min-width:30px;height:30px;border:0;background:transparent;color:var(--mu);font:inherit;font-size:18px;line-height:1;border-radius:8px;cursor:pointer;padding:0 6px}
 .pdx:hover{color:#ff5c7a;background:rgba(255,92,122,.15)}.pdx.arm{color:#fff;background:#e0314f;font-size:12px;font-weight:700}
+
+.tdcat{padding:8px 14px 2px;font-weight:700;font-size:13px;color:var(--ac2)}
+.tdnr{display:flex;align-items:center;gap:10px;padding:10px 14px;border-top:1px solid var(--ln)}.tdnr span{font-size:12px;color:var(--mu);font-weight:700}
+.tdnr input{flex:1;background:var(--bg);color:var(--ink);border:1px solid var(--ln);border-radius:10px;padding:7px 10px;font:inherit;font-size:13px}
+.tdprev{margin-top:12px;padding:10px 14px}.tdprev summary{cursor:pointer;font-weight:700;color:var(--mu)}
+.tdprev pre{white-space:pre-wrap;word-break:break-word;font:inherit;font-size:13px;margin:10px 0 0;color:var(--ink)}
+.tdq input[type=checkbox]{flex:none!important;min-width:0!important;width:16px!important;height:16px;padding:0!important}
+.tdq .tdrc{white-space:nowrap}
 </style>
 <style id="retroCss">
 /* sudut kotak (tanpa rounded corner) */
@@ -957,6 +965,7 @@ document.addEventListener('click',e=>{
     if(pdArm!==v){pdArm=v;b.textContent='Hapus?';b.classList.add('arm');clearTimeout(pdDel.t);pdDel.t=setTimeout(()=>{pdArm=null;b.textContent='×';b.classList.remove('arm')},3000);return}
     pdArm=null;const pc=prodCfg();oSave('tl',TLS,{...pc,removed:[...new Set([...(pc.removed||[]),v])]});
     const row=b.closest('.pdi');if(row)row.remove();if($('#o-pd').value===v)pdPick('');toast('Produk “'+v+'” dihapus dari daftar')}
+  else if(a==='tlcopy'){const only=b.dataset.m||'',txt=tlText(tdDay(),only);tlCopy(txt).then(ok=>{if(ok)toast(only?'Timeline '+only+' disalin':'Semua timeline disalin');else{toast('Tidak bisa menyalin otomatis. Buka "Pratinjau teks" lalu salin manual');const d=document.querySelector('.tdprev');if(d)d.open=true}})}
   else if(a==='tladd')oOpen('tl');
   else if(a==='tlday'){const n=+b.dataset.d;tday=n===0?today():shiftD(tdDay(),n);render()}
   else if(a==='tldone'){const t=tls.find(x=>x.id===b.dataset.id);if(t){if(t.kind==='rt'){const r={...(t.rdone||{})},d=tdDay();if(r[d])delete r[d];else r[d]=true;oSave('tl',TLS,{...t,rdone:r})}else oSave('tl',TLS,{...t,done:!t.done})}}
@@ -1398,21 +1407,22 @@ function orderPage(){
   const nav=`<div class="seg" style="margin:0 0 14px"><button class="btn${oview==='main'?' on':''}" data-a="oview" data-v="main">Order &amp; Inbox</button><button class="btn${oview==='outs'?' on':''}" data-a="oview" data-v="outs">Lemparan Pekerjaan</button></div>`;
   return nav+(oview==='outs'?outsPage():orderPage0());
 }
-const UPAY=['Belum dibayar','Dibayar'],UCOL={'Dibayar':['#bff0cf','#0b4a24'],'Belum dibayar':['#fde7a6','#5a4300']};
+const UPAY=['Belum dibayar','Uang Muka (50%)','Dibayar'],UCOL={'Dibayar':['#bff0cf','#0b4a24'],'Uang Muka (50%)':['#bfdcff','#0b3a6e'],'Belum dibayar':['#fde7a6','#5a4300']},UWORK=['Freelance','LTK Internal'];
+const rpa=n=>'Rp'+fmt(Math.round(+n||0)),upaid=x=>x.paid==='Dibayar'?(+x.amount||0):x.paid==='Uang Muka (50%)'?(+x.amount||0)/2:0;
 function outsPage(){
   const U=[...outs].sort((a,b)=>(a.date||'').localeCompare(b.date||'')||(a.created||0)-(b.created||0));
-  const sm=a=>a.reduce((t,x)=>t+(+x.amount||0),0),tot=sm(U),paid=sm(U.filter(x=>x.paid==='Dibayar')),unp=tot-paid;
-  const inc=oList().reduce((t,o)=>t+(+o.value||0),0),rate=+oCfg().rate||0;
+  const sm=a=>a.reduce((t,x)=>t+(+x.amount||0),0),tot=sm(U),paid=U.reduce((t,x)=>t+upaid(x),0),unp=tot-paid;
+  const rate=+oCfg().rate||0,inc=oList().reduce((t,o)=>t+(+o.value||0),0)*rate;
   const sumT=`<div class="tw"><div class="tc"><b>Ringkasan Pengeluaran</b></div><div class="sc"><table class="otbl"><tbody>
-    <tr><td>Total pengeluaran lemparan</td><td class="num"><b>${usd(tot)}</b></td><td class="num sub">${rp(tot,rate)}</td></tr>
-    <tr><td>Sudah dibayar</td><td class="num">${usd(paid)}</td><td class="num sub">${rp(paid,rate)}</td></tr>
-    <tr><td>Belum dibayar</td><td class="num">${usd(unp)}</td><td class="num sub">${rp(unp,rate)}</td></tr>
-    <tr><td>Nilai order bulan ini</td><td class="num">${usd(inc)}</td><td class="num sub">${rp(inc,rate)}</td></tr>
-    <tr class="tot"><td><b>Sisa setelah pengeluaran</b></td><td class="num"><b>${usd(inc-tot)}</b></td><td class="num sub">${rp(inc-tot,rate)}</td></tr></tbody></table></div></div>`;
+    <tr><td>Total pengeluaran lemparan</td><td class="num"><b>${rpa(tot)}</b></td></tr>
+    <tr><td>Sudah dibayar <span class="sub">(termasuk uang muka 50%)</span></td><td class="num">${rpa(paid)}</td></tr>
+    <tr><td>Belum dibayar</td><td class="num">${rpa(unp)}</td></tr>
+    <tr><td>Nilai order bulan ini <span class="sub">(kurs ${fmt(rate)})</span></td><td class="num">${rpa(inc)}</td></tr>
+    <tr class="tot"><td><b>Sisa setelah pengeluaran</b></td><td class="num"><b>${rpa(inc-tot)}</b></td></tr></tbody></table></div></div>`;
   const ws=[...new Set(U.map(x=>x.worker||'–'))];
-  const byW=`<div class="tw"><div class="tc"><b>Per Penerima</b></div><div class="sc"><table class="otbl"><thead><tr><th>Dilempar ke</th><th class="num">Total</th><th class="num">Dibayar</th><th class="num">Belum</th></tr></thead><tbody>${ws.length?ws.map(w=>{const a=U.filter(x=>(x.worker||'–')===w),t=sm(a),pd=sm(a.filter(x=>x.paid==='Dibayar'));return `<tr><td>${esc(w)} <span class="sub">(${a.length})</span></td><td class="num">${usd(t)}</td><td class="num">${usd(pd)}</td><td class="num">${usd(t-pd)}</td></tr>`}).join(''):'<tr><td colspan="4" class="sub">Belum ada data.</td></tr>'}</tbody></table></div></div>`;
-  const rows=U.map((x,i)=>`<tr data-uid="${esc(x.id)}"><td>${i+1}</td><td>${odm(x.date)}</td><td>${esc(x.job)||'–'}</td><td>${esc(x.client)||'–'}</td><td>${esc(x.worker)||'–'}</td><td class="num">${usd(x.amount)}</td><td>${pill(x.paid||'Belum dibayar',UCOL)}</td><td class="bw">${esc(x.note)||'–'}</td><td class="ac"><button class="ic" data-a="uedit" data-id="${esc(x.id)}">Ubah</button></td></tr>`).join('');
-  const main=`<div class="tw"><div class="tc"><b>Daftar lemparan</b><span class="tcr">${U.length} pekerjaan ${clrBtn('u',U.length,'Hapus semua')}</span></div><div class="sc"><table class="otbl"><thead><tr><th>No</th><th>Tgl</th><th>Pekerjaan</th><th>Order / Klien</th><th>Dilempar ke</th><th class="num">Biaya (USD)</th><th>Status Bayar</th><th>Catatan</th><th></th></tr></thead><tbody>${rows||'<tr><td colspan="9" class="sub">Belum ada lemparan pekerjaan bulan ini.</td></tr>'}<tr class="tot"><td colspan="5"><b>Total</b></td><td class="num"><b>${usd(tot)}</b></td><td colspan="3"></td></tr></tbody></table></div></div>`;
+  const byW=`<div class="tw"><div class="tc"><b>Per Penerima</b></div><div class="sc"><table class="otbl"><thead><tr><th>Dilempar ke</th><th class="num">Total</th><th class="num">Dibayar</th><th class="num">Belum</th></tr></thead><tbody>${ws.length?ws.map(w=>{const a=U.filter(x=>(x.worker||'–')===w),t=sm(a),pd=a.reduce((q,x)=>q+upaid(x),0);return `<tr><td>${esc(w)} <span class="sub">(${a.length})</span></td><td class="num">${rpa(t)}</td><td class="num">${rpa(pd)}</td><td class="num">${rpa(t-pd)}</td></tr>`}).join(''):'<tr><td colspan="4" class="sub">Belum ada data.</td></tr>'}</tbody></table></div></div>`;
+  const rows=U.map((x,i)=>`<tr data-uid="${esc(x.id)}"><td>${i+1}</td><td>${odm(x.date)}</td><td>${esc(x.job)||'–'}</td><td>${esc(x.client)||'–'}</td><td>${esc(x.worker)||'–'}</td><td class="num">${rpa(x.amount)}</td><td>${pill(x.paid||'Belum dibayar',UCOL)}</td><td class="bw">${esc(x.note)||'–'}</td><td class="ac"><button class="ic" data-a="uedit" data-id="${esc(x.id)}">Ubah</button></td></tr>`).join('');
+  const main=`<div class="tw"><div class="tc"><b>Daftar lemparan</b><span class="tcr">${U.length} pekerjaan ${clrBtn('u',U.length,'Hapus semua')}</span></div><div class="sc"><table class="otbl"><thead><tr><th>No</th><th>Tgl</th><th>Pekerjaan</th><th>Order / Klien</th><th>Dilempar ke</th><th class="num">Biaya (Rp)</th><th>Status Bayar</th><th>Catatan</th><th></th></tr></thead><tbody>${rows||'<tr><td colspan="9" class="sub">Belum ada lemparan pekerjaan bulan ini.</td></tr>'}<tr class="tot"><td colspan="5"><b>Total</b></td><td class="num"><b>${rpa(tot)}</b></td><td colspan="3"></td></tr></tbody></table></div></div>`;
   return `<div class="ohead"><h2>Lemparan Pekerjaan ${esc(mlabel(month))}</h2><button class="btn" data-a="uadd">+ Tambah lemparan</button></div><div class="sub" style="margin:-4px 0 14px">Catat pekerjaan yang dilempar ke freelancer atau pihak luar agar pengeluaran studio terpantau.</div><div class="osum">${sumT}${byW}</div>${main}`;
 }
 function orderPage0(){
@@ -1442,35 +1452,55 @@ let tday=null;
 const tdDay=()=>tday||(tday=today());
 const shiftD=(d,n)=>{const x=new Date(d+'T00:00');x.setDate(x.getDate()+n);return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0')};
 const dayLbl=d=>new Date(d+'T00:00').toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
-function teamPage(){
-  const day=tdDay(),td=today();
-  const RT=t=>t.kind==='rt',isDone=t=>RT(t)?!!(t.rdone||{})[day]:!!t.done;
+const tlCats=()=>[...new Set(tls.map(t=>(t.cat||'').trim()).filter(Boolean))];
+function tlGroups(day){
+  const td=today(),RT=t=>t.kind==='rt',isDone=t=>RT(t)?!!(t.rdone||{})[day]:!!t.done;
   const inDay=t=>RT(t)?(t.since||'')<=day:(t.start&&t.start<=day&&(t.end||t.start)>=day);
-  const todayL=tls.filter(inDay);
-  const carry=day===td?tls.filter(t=>!RT(t)&&!t.done&&(t.end||t.start)<td):[];
-  const all=[...todayL,...carry];
-  const dn=all.filter(isDone).length,pc=all.length?Math.round(dn/all.length*100):0;
+  const todayL=tls.filter(inDay),carry=day===td?tls.filter(t=>!RT(t)&&!t.done&&(t.end||t.start)<td):[];
   const so=(a,b)=>(a.time||'99').localeCompare(b.time||'99')||(a.created||0)-(b.created||0);
-  const row=(t,old)=>{const dd=isDone(t);return `<div class="tdr${dd?' dn':''}"><button class="tdk${dd?' on':''}" data-a="tldone" data-id="${esc(t.id)}" aria-label="Selesai">${dd?'✓':''}</button>${t.time?`<span class="tdt">${esc(t.time)}</span>`:''}<div class="tdx"><span class="tdn">${esc(t.task)}</span>${RT(t)?'<span class="tdrt">rutin harian</span>':''}${old?`<span class="tdold">dari ${esc(odl(t.start))}</span>`:''}${t.note?`<span class="tdnote">${esc(t.note)}</span>`:''}</div><button class="ic" data-a="tledit" data-id="${esc(t.id)}">Ubah</button></div>`};
-  const mem=[...new Set(all.map(t=>t.member||'Tanpa anggota'))];
-  const groups=mem.map(m=>{const a=todayL.filter(t=>(t.member||'Tanpa anggota')===m).sort(so),c=carry.filter(t=>(t.member||'Tanpa anggota')===m).sort(so),all2=[...a,...c];
-    return `<div class="tw tdg"><div class="tc"><b>${esc(m)}</b><span class="tcr">${all2.filter(isDone).length}/${all2.length} selesai</span></div><div class="sc">${a.map(t=>row(t,false)).join('')}${c.map(t=>row(t,true)).join('')}</div></div>`}).join('');
+  const all=[...todayL,...carry],mem=[...new Set(all.map(t=>t.member||'Tanpa anggota'))];
+  return {all,isDone,RT,carry,groups:mem.map(m=>{
+    const items=[...todayL.filter(t=>(t.member||'Tanpa anggota')===m).sort(so),...carry.filter(t=>(t.member||'Tanpa anggota')===m).sort(so)];
+    const cats=[...new Set(items.map(t=>(t.cat||'').trim()))].sort((a,b)=>(a===''?-1:0)-(b===''?-1:0));
+    const nd=tls.find(t=>t.kind==='tlnote'&&t.member===m&&t.date===day);
+    return {m,items,cats,note:nd?nd.note||'':''}})};
+}
+function tlText(day,only){
+  const g=tlGroups(day),blocks=g.groups.filter(x=>!only||x.m===only).map(x=>{
+    let out='@'+x.m+'\n';
+    x.cats.forEach(c=>{const its=x.items.filter(t=>(t.cat||'').trim()===c);
+      out+='\n'+(c?'**'+c+'**\n\n':'')+its.map(t=>'- '+(t.time?t.time+' ':'')+t.task+(t.note?' ('+t.note+')':'')).join('\n')+'\n'});
+    out+='\nNotes:\n'+(x.note.trim()||'---')+'\n';return out});
+  const head='**Timeline '+dayLbl(day)+'**\n\n';
+  return (only?'':head)+blocks.join('\n');
+}
+async function tlCopy(txt){
+  try{await navigator.clipboard.writeText(txt);return true}catch(e){}
+  try{const ta=document.createElement('textarea');ta.value=txt;ta.style.cssText='position:fixed;opacity:0;top:0;left:0';document.body.appendChild(ta);ta.select();const ok=document.execCommand('copy');ta.remove();return ok}catch(e){return false}
+}
+function teamPage(){
+  const day=tdDay(),td=today(),g=tlGroups(day),{all,isDone,RT,carry}=g;
+  const dn=all.filter(isDone).length,pc=all.length?Math.round(dn/all.length*100):0;
+  const row=t=>{const dd=isDone(t),old=carry.includes(t);return `<div class="tdr${dd?' dn':''}"><button class="tdk${dd?' on':''}" data-a="tldone" data-id="${esc(t.id)}" aria-label="Selesai">${dd?'✓':''}</button>${t.time?`<span class="tdt">${esc(t.time)}</span>`:''}<div class="tdx"><span class="tdn">${esc(t.task)}</span>${RT(t)?'<span class="tdrt">rutin harian</span>':''}${old?`<span class="tdold">dari ${esc(odl(t.start))}</span>`:''}${t.note?`<span class="tdnote">${esc(t.note)}</span>`:''}</div><button class="ic" data-a="tledit" data-id="${esc(t.id)}">Ubah</button></div>`};
+  const groups=g.groups.map(x=>`<div class="tw tdg"><div class="tc"><b>${esc(x.m)}</b><span class="tcr">${x.items.filter(isDone).length}/${x.items.length} selesai</span><button class="ic" data-a="tlcopy" data-m="${esc(x.m)}">Salin</button></div><div class="sc">${x.cats.map(c=>(c?`<div class="tdcat">${esc(c)}</div>`:'')+x.items.filter(t=>(t.cat||'').trim()===c).map(row).join('')).join('')}<div class="tdnr"><span>Notes</span><input data-act="tlnote" data-m="${esc(x.m)}" value="${esc(x.note)}" placeholder="---" maxlength="300"></div></div></div>`).join('');
   const pics=[...new Set([...knownPics(),...tls.map(t=>t.member).filter(Boolean)])];
   const last=(()=>{try{return localStorage.getItem('spica-tlm')||''}catch(e){return ''}})();
-  const quick=`<div class="tw"><div class="tc"><b>Tambah tugas</b></div><div class="tdq"><select id="tl-m"><option value="">Anggota…</option>${pics.map(p=>`<option${p===last?' selected':''}>${esc(p)}</option>`).join('')}</select><input id="tl-t" placeholder="Tulis tugas hari ini lalu tekan Enter" maxlength="160" autocomplete="off"><label class="tdrc"><input type="checkbox" id="tl-r"> Rutin tiap hari</label><button class="btn pri" data-a="tlquick">Tambah</button></div></div>`;
-  return `<div class="ohead"><h2>Timeline Team</h2><button class="btn" data-a="tladd">+ Tambah detail</button></div>
+  const quick=`<div class="tw"><div class="tc"><b>Tambah tugas</b></div><div class="tdq"><select id="tl-m"><option value="">Anggota…</option>${pics.map(p=>`<option${p===last?' selected':''}>${esc(p)}</option>`).join('')}</select><input id="tl-c" list="tl-cl" placeholder="Kategori (opsional)" maxlength="60" autocomplete="off" style="max-width:190px"><datalist id="tl-cl">${tlCats().map(c=>`<option value="${esc(c)}">`).join('')}</datalist><input id="tl-t" placeholder="Tulis tugas lalu tekan Enter" maxlength="160" autocomplete="off"><label class="tdrc"><input type="checkbox" id="tl-r"> Rutin tiap hari</label><button class="btn pri" data-a="tlquick">Tambah</button></div></div>`;
+  const txt=tlText(day);
+  return `<div class="ohead"><h2>Timeline Team</h2><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" data-a="tlcopy" data-m="">Salin semua</button><button class="btn" data-a="tladd">+ Tambah detail</button></div></div>
   <div class="tdnav"><button class="btn" data-a="tlday" data-d="-1" aria-label="Hari sebelumnya">‹</button><input type="date" id="tl-d" value="${day}"><button class="btn" data-a="tlday" data-d="1" aria-label="Hari berikutnya">›</button><button class="btn${day===td?' on':''}" data-a="tlday" data-d="0">Hari ini</button></div>
   <div class="sub" style="margin:8px 0 12px">${esc(dayLbl(day))}</div>
   <div class="tw"><div class="tc"><b>To do list hari ini</b><span class="tcr">${dn} dari ${all.length} selesai</span></div><div class="tdp"><div class="bar ${pc>=100?'hi':pc>=50?'mid':''}"><i style="width:${pc}%"></i></div><b>${pc}%</b></div></div>
-  ${quick}${groups||`<div class="tw"><div class="emp" style="padding:26px;text-align:center;color:var(--mu)">Belum ada tugas di tanggal ini.</div></div>`}`;
+  ${quick}${groups||`<div class="tw"><div class="emp" style="padding:26px;text-align:center;color:var(--mu)">Belum ada tugas di tanggal ini.</div></div>`}
+  ${all.length?`<details class="tw tdprev"><summary>Pratinjau teks untuk grup</summary><pre id="tl-prev">${esc(txt)}</pre></details>`:''}`;
 }
 function tlQuick(){
   const m=($('#tl-m')||{}).value||'',t=(($('#tl-t')||{}).value||'').trim();
   if(!t){toast('Tulis tugasnya dulu');return}
   if(!m){toast('Pilih anggota dulu');return}
   try{localStorage.setItem('spica-tlm',m)}catch(e){}
-  const d=tdDay();{const rt=($('#tl-r')||{}).checked;oSave('tl',TLS,rt?{id:newId(),month:d.slice(0,7),kind:'rt',member:m,task:t,since:d,rdone:{},created:Date.now()}:{id:newId(),month:d.slice(0,7),kind:'tl',member:m,task:t,start:d,end:d,done:false,created:Date.now()})}
-  setTimeout(()=>{const e=$('#tl-t');if(e)e.focus()},60);
+  const d=tdDay(),cat=(($('#tl-c')||{}).value||'').trim();{const rt=($('#tl-r')||{}).checked;oSave('tl',TLS,rt?{id:newId(),month:d.slice(0,7),kind:'rt',member:m,cat,task:t,since:d,rdone:{},created:Date.now()}:{id:newId(),month:d.slice(0,7),kind:'tl',member:m,cat,task:t,start:d,end:d,done:false,created:Date.now()})}
+  setTimeout(()=>{const e=$('#tl-t');if(e)e.focus();const c=$('#tl-c');if(c&&cat)c.value=cat},60);
 }
 document.addEventListener('keydown',e=>{if(e.target.id==='tl-t'&&e.key==='Enter'){e.preventDefault();tlQuick()}});
 document.addEventListener('change',e=>{if(e.target.id==='tl-d'&&e.target.value){tday=e.target.value;render()}});
@@ -1480,16 +1510,16 @@ function oOpen(kind,id){
   const dd=cur.date||(today().slice(0,7)===month?today():month+'-01');
   const F=kind==='tl'&&cur.kind==='rt'?[
     ['member','Anggota tim','list',cur.member||'',[...new Set([...knownPics(),...tls.map(t=>t.member).filter(Boolean)])]],['time','Jam (opsional)','time',cur.time||''],
-    ['task','Tugas rutin harian','text',cur.task||'','w2'],['note','Catatan','text',cur.note||'','w2']
+    ['cat','Kategori (opsional)','list',cur.cat||'',tlCats()],['task','Tugas rutin harian','text',cur.task||'','w2'],['note','Catatan','text',cur.note||'','w2']
   ]:kind==='tl'?[
     ['member','Anggota tim','list',cur.member||'',[...new Set([...knownPics(),...tls.map(t=>t.member).filter(Boolean)])]],['start','Tanggal','date',cur.start||tdDay()],
-    ['task','Tugas','text',cur.task||'','w2'],
+    ['cat','Kategori (opsional)','list',cur.cat||'',tlCats()],['task','Tugas','text',cur.task||'','w2'],
     ['time','Jam (opsional)','time',cur.time||''],['end','Sampai tanggal (opsional)','date',cur.end&&cur.end!==cur.start?cur.end:''],
     ['note','Catatan','text',cur.note||'','w2']
   ]:kind==='out'?[
     ['date','Tgl','date',dd],['job','Pekerjaan','text',cur.job||''],
-    ['client','Order / Klien','text',cur.client||''],['worker','Dilempar ke','list',cur.worker||'',[...new Set(outs.map(o=>o.worker).filter(Boolean))]],
-    ['amount','Biaya (USD)','number',cur.amount??''],['paid','Status bayar','sel',cur.paid||'Belum dibayar',UPAY],
+    ['client','Order / Klien','text',cur.client||''],['worker','Dilempar ke','sel',cur.worker||'',[...new Set([...UWORK,cur.worker].filter(Boolean))]],
+    ['amount','Biaya (Rp)','number',cur.amount??''],['paid','Status bayar','sel',cur.paid||'Belum dibayar',UPAY],
     ['note','Catatan','text',cur.note||'','w2']
   ]:kind==='order'?[
     ['date','Tgl order','date',dd],['platform','Platform','sel',cur.platform||'',[...new Set([...PLATS,cur.platform].filter(Boolean))]],
@@ -1564,7 +1594,8 @@ document.addEventListener('change',e=>{
   if(e.target.id==='o-pd'){const n=$('#o-pd2');n.hidden=e.target.value!=='__newp';if(!n.hidden)n.focus()}
   if(oForm&&e.target.closest&&e.target.closest('#o-f')){const k=e.target.dataset.of;if(k==='real')e.target.dataset.auto='0';else if(['status','agreed','platform'].includes(k)||e.target.id==='o-acc')autoReal()}
   const t=e.target,a=t.dataset&&t.dataset.act;
-  if(a==='ocfg'){cfgWrite({[t.dataset.f]:Math.max(0,+t.value||0)})}
+  if(a==='tlnote'){const m=t.dataset.m,d=tdDay();oSave('tl',TLS,{id:'tln-'+d+'-'+m,month:d.slice(0,7),kind:'tlnote',member:m,date:d,note:t.value.trim(),created:Date.now()})}
+  else if(a==='ocfg'){cfgWrite({[t.dataset.f]:Math.max(0,+t.value||0)})}
   else if(a==='otg'){const c=oCfg();cfgWrite({targets:{...(c.targets||{}),[t.dataset.name]:Math.max(0,+t.value||0)}})}
 });
 
