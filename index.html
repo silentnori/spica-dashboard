@@ -311,6 +311,7 @@ table th+th,table td+td{border-left:1px solid var(--ln)}
 .tdt{flex:none;font-size:12px;color:var(--ac2);font-weight:700}
 .tdx{flex:1;display:flex;flex-direction:column;gap:2px;min-width:0}.tdn{word-break:break-word}.tdnote{font-size:12px;color:var(--mu)}.tdold{font-size:11px;color:#fbbf24;font-weight:700}
 .tdrt{font-size:11px;color:var(--ac2);font-weight:700}.tdrc{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--mu)}
+.tdpc{flex:none;background:var(--bg);color:var(--ink);border:1px solid var(--ln);border-radius:8px;padding:4px 6px;font:inherit;font-size:12px}
 .tdr.dn .tdn{text-decoration:line-through;opacity:.55}
 
 @keyframes popIn{0%{opacity:0;transform:scale(.78) translateY(16px)}55%{opacity:1;transform:scale(1.045) translateY(-3px)}80%{transform:scale(.99)}100%{opacity:1;transform:none}}
@@ -408,7 +409,7 @@ td{border-bottom:1px solid var(--ln)}
 .gh,.gh h2,.gh .gt,.gh b,.gh span,.gh div,.tc,.tc b,.tc span{color:#fff!important}
 html,body,*,*::before,*::after,button,input,select,textarea,option{font-family:var(--px)!important;letter-spacing:.01em}
 body{font-size:15px}
-.tdk,.tdnav input[type=date],.tdq select,.tdq input{border-radius:0!important;border:2px solid var(--bd)!important;background:var(--inp)!important;color:var(--ink)}
+.tdk,.tdpc,.tdnav input[type=date],.tdq select,.tdq input{border-radius:0!important;border:2px solid var(--bd)!important;background:var(--inp)!important;color:var(--ink)}
 .tdk.on{background:var(--ac)!important;color:#fff!important}
 </style>
 <style id="glassCss">
@@ -968,7 +969,8 @@ document.addEventListener('click',e=>{
   else if(a==='tlcopy'){const only=b.dataset.m||'',txt=tlText(tdDay(),only);tlCopy(txt).then(ok=>{if(ok)toast(only?'Timeline '+only+' disalin':'Semua timeline disalin');else{toast('Tidak bisa menyalin otomatis. Buka "Pratinjau teks" lalu salin manual');const d=document.querySelector('.tdprev');if(d)d.open=true}})}
   else if(a==='tladd')oOpen('tl');
   else if(a==='tlday'){const n=+b.dataset.d;tday=n===0?today():shiftD(tdDay(),n);render()}
-  else if(a==='tldone'){const t=tls.find(x=>x.id===b.dataset.id);if(t){if(t.kind==='rt'){const r={...(t.rdone||{})},d=tdDay();if(r[d])delete r[d];else r[d]=true;oSave('tl',TLS,{...t,rdone:r})}else oSave('tl',TLS,{...t,done:!t.done})}}
+  else if(a==='tldone'){const t=tls.find(x=>x.id===b.dataset.id);if(t){if(t.kind==='rt'){const r={...(t.rdone||{})},d=tdDay();if(r[d])delete r[d];else r[d]=true;oSave('tl',TLS,{...t,rdone:r})}else oSave('tl',TLS,{...t,done:!t.done,pct:t.done?0:t.pct})}}
+  else if(a==='tlyest'){const d=tdDay(),y=shiftD(d,-1),ex=tls.filter(t=>t.kind==='tl'&&t.start<=d&&(t.end||t.start)>=d),src=tls.filter(t=>t.kind==='tl'&&t.done&&t.start<=y&&(t.end||t.start)>=y&&(t.end||t.start)<d);let n=0;src.forEach(t=>{if(ex.some(e=>e.member===t.member&&(e.cat||'')===(t.cat||'')&&e.task===t.task))return;n++;oSave('tl',TLS,{...t,id:newId(),month:d.slice(0,7),start:d,end:d,done:false,pct:0,created:Date.now()+n})});toast(n?n+' tugas disalin dari kemarin':'Tidak ada tugas selesai kemarin yang bisa disalin')}
   else if(a==='tlquick')tlQuick();
   else if(a==='tledit')oOpen('tl',b.dataset.id);
   else if(a==='oview'){oview=b.dataset.v;render()}
@@ -1465,11 +1467,12 @@ function tlGroups(day){
     const nd=tls.find(t=>t.kind==='tlnote'&&t.member===m&&t.date===day);
     return {m,items,cats,note:nd?nd.note||'':''}})};
 }
+const tlPct=(t,day)=>Math.max(0,Math.min(100,+(t.kind==='rt'?(t.rpct||{})[day]:t.pct)||0));
 function tlText(day,only){
   const g=tlGroups(day),blocks=g.groups.filter(x=>!only||x.m===only).map(x=>{
     let out='@'+x.m+'\n';
     x.cats.forEach(c=>{const its=x.items.filter(t=>(t.cat||'').trim()===c);
-      out+='\n'+(c?'**'+c+'**\n\n':'')+its.map(t=>'- '+(t.time?t.time+' ':'')+t.task+(t.note?' ('+t.note+')':'')).join('\n')+'\n'});
+      out+='\n'+(c?'**'+c+'**\n\n':'')+its.map(t=>'- '+(t.time?t.time+' ':'')+t.task+(t.note?' ('+t.note+')':'')+(g.isDone(t)?' ✅':tlPct(t,day)>0?' '+tlPct(t,day)+'%':'')).join('\n')+'\n'});
     out+='\nNotes:\n'+(x.note.trim()||'---')+'\n';return out});
   const head='**Timeline '+dayLbl(day)+'**\n\n';
   return (only?'':head)+blocks.join('\n');
@@ -1480,14 +1483,14 @@ async function tlCopy(txt){
 }
 function teamPage(){
   const day=tdDay(),td=today(),g=tlGroups(day),{all,isDone,RT,carry}=g;
-  const dn=all.filter(isDone).length,pc=all.length?Math.round(dn/all.length*100):0;
-  const row=t=>{const dd=isDone(t),old=carry.includes(t);return `<div class="tdr${dd?' dn':''}"><button class="tdk${dd?' on':''}" data-a="tldone" data-id="${esc(t.id)}" aria-label="Selesai">${dd?'✓':''}</button>${t.time?`<span class="tdt">${esc(t.time)}</span>`:''}<div class="tdx"><span class="tdn">${esc(t.task)}</span>${RT(t)?'<span class="tdrt">rutin harian</span>':''}${old?`<span class="tdold">dari ${esc(odl(t.start))}</span>`:''}${t.note?`<span class="tdnote">${esc(t.note)}</span>`:''}</div><button class="ic" data-a="tledit" data-id="${esc(t.id)}">Ubah</button></div>`};
+  const dn=all.filter(isDone).length,pc=all.length?Math.round(all.reduce((q,t)=>q+(isDone(t)?1:tlPct(t,day)/100),0)/all.length*100):0;
+  const row=t=>{const dd=isDone(t),old=carry.includes(t);return `<div class="tdr${dd?' dn':''}"><button class="tdk${dd?' on':''}" data-a="tldone" data-id="${esc(t.id)}" aria-label="Selesai">${dd?'✓':''}</button>${t.time?`<span class="tdt">${esc(t.time)}</span>`:''}<div class="tdx"><span class="tdn">${esc(t.task)}</span>${RT(t)?'<span class="tdrt">rutin harian</span>':''}${old?`<span class="tdold">dari ${esc(odl(t.start))}</span>`:''}${t.note?`<span class="tdnote">${esc(t.note)}</span>`:''}</div>${dd?'':`<select class="tdpc" data-act="tlpct" data-id="${esc(t.id)}" aria-label="Persentase">${[0,10,20,25,30,40,50,60,70,75,80,90,100].map(v=>`<option value="${v}"${v===tlPct(t,day)?' selected':''}>${v}%</option>`).join('')}</select>`}<button class="ic" data-a="tledit" data-id="${esc(t.id)}">Ubah</button></div>`};
   const groups=g.groups.map(x=>`<div class="tw tdg"><div class="tc"><b>${esc(x.m)}</b><span class="tcr">${x.items.filter(isDone).length}/${x.items.length} selesai</span><button class="ic" data-a="tlcopy" data-m="${esc(x.m)}">Salin</button></div><div class="sc">${x.cats.map(c=>(c?`<div class="tdcat">${esc(c)}</div>`:'')+x.items.filter(t=>(t.cat||'').trim()===c).map(row).join('')).join('')}<div class="tdnr"><span>Notes</span><input data-act="tlnote" data-m="${esc(x.m)}" value="${esc(x.note)}" placeholder="---" maxlength="300"></div></div></div>`).join('');
   const pics=[...new Set([...knownPics(),...tls.map(t=>t.member).filter(Boolean)])];
   const last=(()=>{try{return localStorage.getItem('spica-tlm')||''}catch(e){return ''}})();
   const quick=`<div class="tw"><div class="tc"><b>Tambah tugas</b></div><div class="tdq"><select id="tl-m"><option value="">Anggota…</option>${pics.map(p=>`<option${p===last?' selected':''}>${esc(p)}</option>`).join('')}</select><input id="tl-c" list="tl-cl" placeholder="Kategori (opsional)" maxlength="60" autocomplete="off" style="max-width:190px"><datalist id="tl-cl">${tlCats().map(c=>`<option value="${esc(c)}">`).join('')}</datalist><input id="tl-t" placeholder="Tulis tugas lalu tekan Enter" maxlength="160" autocomplete="off"><label class="tdrc"><input type="checkbox" id="tl-r"> Rutin tiap hari</label><button class="btn pri" data-a="tlquick">Tambah</button></div></div>`;
   const txt=tlText(day);
-  return `<div class="ohead"><h2>Timeline Team</h2><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" data-a="tlcopy" data-m="">Salin semua</button><button class="btn" data-a="tladd">+ Tambah detail</button></div></div>
+  return `<div class="ohead"><h2>Timeline Team</h2><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" data-a="tlyest">Salin dari kemarin</button><button class="btn" data-a="tlcopy" data-m="">Salin semua</button><button class="btn" data-a="tladd">+ Tambah detail</button></div></div>
   <div class="tdnav"><button class="btn" data-a="tlday" data-d="-1" aria-label="Hari sebelumnya">‹</button><input type="date" id="tl-d" value="${day}"><button class="btn" data-a="tlday" data-d="1" aria-label="Hari berikutnya">›</button><button class="btn${day===td?' on':''}" data-a="tlday" data-d="0">Hari ini</button></div>
   <div class="sub" style="margin:8px 0 12px">${esc(dayLbl(day))}</div>
   <div class="tw"><div class="tc"><b>To do list hari ini</b><span class="tcr">${dn} dari ${all.length} selesai</span></div><div class="tdp"><div class="bar ${pc>=100?'hi':pc>=50?'mid':''}"><i style="width:${pc}%"></i></div><b>${pc}%</b></div></div>
@@ -1594,6 +1597,7 @@ document.addEventListener('change',e=>{
   if(e.target.id==='o-pd'){const n=$('#o-pd2');n.hidden=e.target.value!=='__newp';if(!n.hidden)n.focus()}
   if(oForm&&e.target.closest&&e.target.closest('#o-f')){const k=e.target.dataset.of;if(k==='real')e.target.dataset.auto='0';else if(['status','agreed','platform'].includes(k)||e.target.id==='o-acc')autoReal()}
   const t=e.target,a=t.dataset&&t.dataset.act;
+  if(a==='tlpct'){const x=tls.find(q=>q.id===t.dataset.id),v=+t.value,d=tdDay();if(x){if(x.kind==='rt'){const r={...(x.rpct||{})};r[d]=v;const dn={...(x.rdone||{})};if(v>=100)dn[d]=true;oSave('tl',TLS,{...x,rpct:r,rdone:dn})}else oSave('tl',TLS,{...x,pct:v,done:v>=100?true:x.done})}}
   if(a==='tlnote'){const m=t.dataset.m,d=tdDay();oSave('tl',TLS,{id:'tln-'+d+'-'+m,month:d.slice(0,7),kind:'tlnote',member:m,date:d,note:t.value.trim(),created:Date.now()})}
   else if(a==='ocfg'){cfgWrite({[t.dataset.f]:Math.max(0,+t.value||0)})}
   else if(a==='otg'){const c=oCfg();cfgWrite({targets:{...(c.targets||{}),[t.dataset.name]:Math.max(0,+t.value||0)}})}
