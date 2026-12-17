@@ -547,6 +547,10 @@ body{font-size:15px}
 #lf input:focus{outline:2px solid var(--ac);outline-offset:1px}
 #lf .btn{width:100%;padding:12px}.lg-e{color:#f87171;min-height:1.3em;font-size:13px;width:100%;text-align:left}
 :root[data-ui="retro"] #lf input{border-radius:0;border:2px solid var(--bd)}
+.pwf{position:relative;display:block;width:100%}.pwf input{padding-right:46px!important}
+.pwe{position:absolute;right:4px;top:50%;transform:translateY(-50%);width:38px;height:38px;display:grid;place-items:center;background:none;border:0;color:var(--mu);cursor:pointer;border-radius:10px;padding:0}
+.pwe:hover,.pwe:focus-visible{color:var(--ac2);outline:none}.pwe svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+:root[data-ui="retro"] .pwe{border-radius:0}
 </style>
 </head>
 <body>
@@ -1699,6 +1703,17 @@ setTimeout(()=>{const x=document.getElementById('bootS');if(x)x.textContent='Kon
 function setMode(){$('#mode').textContent=sheetOn?'Data tersimpan di Google Sheets dan dibagikan ke tim':col?'Data tersimpan dan bisa dibuka tim yang punya akses':'Data tersimpan di browser ini saja'}
 render();
 function showLogin(){const b=document.getElementById('boot');if(b)b.remove();$('#login').hidden=false;setTimeout(()=>{try{$('#lg-u').focus()}catch(e){}},60)}
+(()=>{
+  const OPEN='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
+  const SHUT='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3l18 18"/><path d="M10.6 5.1A10.6 10.6 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-3.2 4.1M6.5 6.6C3.7 8.4 2 12 2 12s3.6 7 10 7a10 10 0 0 0 4.2-.9"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>';
+  document.querySelectorAll('#lf input[type=password],#ovA input[type=password]').forEach(i=>{
+    const w=document.createElement('span');w.className='pwf';i.parentNode.insertBefore(w,i);w.appendChild(i);
+    const b=document.createElement('button');b.type='button';b.className='pwe';b.title='Tampilkan password';b.setAttribute('aria-label','Tampilkan password');b.setAttribute('aria-pressed','false');b.innerHTML=OPEN;
+    b.addEventListener('mousedown',e=>e.preventDefault());
+    b.addEventListener('click',()=>{const show=i.type==='password';i.type=show?'text':'password';b.innerHTML=show?SHUT:OPEN;const t=show?'Sembunyikan password':'Tampilkan password';b.title=t;b.setAttribute('aria-label',t);b.setAttribute('aria-pressed',String(show));i.focus()});
+    w.appendChild(b);
+  });
+})();
 async function srv(body){const r=await fetch(SHEET_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body)});return r.json()}
 $('#lf').addEventListener('submit',async e=>{
   e.preventDefault();const u=$('#lg-u').value.trim(),p=$('#lg-p').value,er=$('#lg-e'),bt=$('#lg-b');
