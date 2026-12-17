@@ -311,6 +311,26 @@ table th+th,table td+td{border-left:1px solid var(--ln)}
 .tdt{flex:none;font-size:12px;color:var(--ac2);font-weight:700}
 .tdx{flex:1;display:flex;flex-direction:column;gap:2px;min-width:0}.tdn{word-break:break-word}.tdnote{font-size:12px;color:var(--mu)}.tdold{font-size:11px;color:#fbbf24;font-weight:700}
 .tdrt{font-size:11px;color:var(--ac2);font-weight:700}.tdrc{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--mu)}
+.anl{--a1:#338ced;--a2:#e76624;padding-bottom:6px}
+:root[data-theme="light"] .anl{--a1:#257de0;--a2:#f47230}
+.anst{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;padding:12px 14px 4px}
+.anst>div{background:var(--bg);border:1px solid var(--ln);border-radius:12px;padding:10px 12px}
+.anst span{display:block;font-size:12px;color:var(--mu)}.anst b{display:block;font-size:20px;margin-top:2px}.anst small{display:block;font-size:12px;color:var(--mu);margin-top:2px}
+.anlw{position:relative;padding:6px 10px 0}.anlw svg{display:block;width:100%;height:auto;overflow:visible}
+.anlw .gl{stroke:var(--ln);stroke-width:1}.anlw .ax{fill:var(--mu)}:root[data-ui="glass"] .anst>div{background:rgba(255,255,255,.07)}
+.anlw .ln{fill:none;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.anlw .pt{stroke:var(--sf);stroke-width:2}.anlw .hx{stroke:var(--mu);stroke-width:1;stroke-dasharray:3 3}
+.anlw .anh{fill:transparent;cursor:crosshair}
+#an-tt{position:absolute;display:none;pointer-events:none;z-index:3;background:var(--bg);border:1px solid var(--ln);border-radius:10px;padding:8px 10px;font-size:12px;line-height:1.5;white-space:nowrap;box-shadow:0 6px 18px rgba(0,0,0,.35)}
+#an-tt i,.anlg i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+.anlg{display:flex;flex-wrap:wrap;gap:6px 16px;padding:4px 14px 8px;font-size:12px;color:var(--mu)}
+.anbr{padding:2px 14px 10px;display:grid;gap:7px}.anbr>div{display:grid;grid-template-columns:110px 1fr 70px;gap:10px;align-items:center;font-size:12px}
+.anbr .tk{height:10px;background:var(--ln);border-radius:99px;overflow:hidden}.anbr .tk i{display:block;height:100%;background:var(--a1);border-radius:0 4px 4px 0}
+.anbr em{font-style:normal;color:var(--mu);text-align:right}
+.anlt{padding:0 14px 10px;font-size:12px}.anlt summary{cursor:pointer;color:var(--mu);padding:6px 0}.anlt table{width:100%;border-collapse:collapse;margin-top:4px}.anlt th,.anlt td{padding:5px 8px;border-bottom:1px solid var(--ln);text-align:right}.anlt th:first-child,.anlt td:first-child{text-align:left}
+.anem{padding:18px 14px;color:var(--mu);font-size:13px}
+@media(max-width:600px){.anbr>div{grid-template-columns:86px 1fr 56px}}
+:root[data-ui="retro"] .anst>div,:root[data-ui="retro"] #an-tt{border-radius:0}:root[data-ui="retro"] .anbr .tk,:root[data-ui="retro"] .anbr .tk i{border-radius:0}
 .tdpc{flex:none;background:var(--bg);color:var(--ink);border:1px solid var(--ln);border-radius:8px;padding:4px 6px;font:inherit;font-size:12px}
 .tdr.dn .tdn{text-decoration:line-through;opacity:.55}
 
@@ -545,7 +565,7 @@ body{font-size:15px}
 #lf label{display:grid;gap:6px;width:100%;text-align:left;font-size:13px;color:var(--mu)}
 #lf input{background:var(--bg);color:var(--ink);border:1px solid var(--ln);border-radius:12px;padding:12px;font:inherit;font-size:15px;width:100%;box-sizing:border-box}
 #lf input:focus{outline:2px solid var(--ac);outline-offset:1px}
-#lf .btn{width:100%;padding:12px}.lg-e{color:#f87171;min-height:1.3em;font-size:13px;width:100%;text-align:left}
+#lf .btn{width:100%;padding:12px}.lg-n{width:100%;box-sizing:border-box;text-align:left;font-size:13px;line-height:1.5;padding:10px 12px;border-radius:12px;border:1px solid var(--ln);background:var(--bg);color:var(--mu)}.lg-n a{color:var(--ac2);font-weight:700;white-space:nowrap}:root[data-ui="retro"] .lg-n{border-radius:0;border:2px solid var(--bd)}.lg-e{color:#f87171;min-height:1.3em;font-size:13px;width:100%;text-align:left}
 :root[data-ui="retro"] #lf input{border-radius:0;border:2px solid var(--bd)}
 .pwf{position:relative;display:block;width:100%}.pwf input{padding-right:46px!important}
 .pwe{position:absolute;right:4px;top:50%;transform:translateY(-50%);width:38px;height:38px;display:grid;place-items:center;background:none;border:0;color:var(--mu);cursor:pointer;border-radius:10px;padding:0}
@@ -558,7 +578,7 @@ body{font-size:15px}
 <div id="login" hidden><form id="lf" autocomplete="on" novalidate><div class="logo" aria-hidden="true"></div><div class="bt">Spica Studio</div><div class="bs">Masuk untuk membuka dashboard</div>
 <label>Username<input id="lg-u" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="40"></label>
 <label>Password<input id="lg-p" type="password" autocomplete="current-password" maxlength="100"></label>
-<div class="lg-e" id="lg-e" role="alert"></div><button class="btn pri" id="lg-b" type="submit">Masuk</button></form></div>
+<div class="lg-n" id="lg-n" hidden>Mode pratinjau: kamu membuka salinan di dalam Claude yang tidak tersambung ke server, jadi username dan password apa pun diterima (isi <b>edwin</b>, <b>genta</b>, dan seterusnya untuk melihat tampilan tiap akun). Data asli hanya ada di website aslinya: <a href="https://dashboard-spica.pages.dev" target="_blank" rel="noopener">dashboard-spica.pages.dev</a></div><div class="lg-e" id="lg-e" role="alert"></div><button class="btn pri" id="lg-b" type="submit">Masuk</button></form></div>
 <div class="wrap">
   <div class="top">
     <div class="brand"><div class="logo" role="img" aria-label="Logo Spica Studio"></div><div><h1>Target &amp; KPI Spica Studio</h1><div class="sub" id="mode">Memuat…</div></div></div>
@@ -832,8 +852,12 @@ const GRPS=['Target Studio','KPI Akun Fiverr & Commission GG Akaneko','KPI Akun 
 const SHEET_URL='https://script.google.com/macros/s/AKfycbzEEy-vFJIeDLW7pDlOl7Sfouy6bT6ZayUpTkSSvnACFLr788ye2FqhwBh7S8KCfPsPAQ/exec';
 /* ===== Login & izin (izin sebenarnya dicek di server Apps Script; ini hanya mengatur tampilan) ===== */
 const AUTH_KEY='spica-auth',LOCAL_KEYS=['spica-kpi-items','spica-kpi-earn','spica-orders','spica-inbox','spica-outs','spica-tl','spica-notes','spica-gimg','spica-gcol','spica-gord','spica-months'];
+const REAL_HOSTS=['dashboard-spica.pages.dev','silentnori.github.io','localhost','127.0.0.1',''];
+const DEMO_OK=!REAL_HOSTS.includes(location.hostname);   // salinan di luar situs asli (mis. pratinjau Claude): login pratinjau, tanpa server
+const DEMO_USERS=(()=>{const A=['main','earn','order','team'];return{adit:{pages:A,secs:['*'],role:'admin'},yudha:{pages:A,secs:['*'],role:'admin'},faisal:{pages:A,secs:['target','kpi'],role:'member'},elsha:{pages:A,secs:['target','kpi'],role:'member'},genta:{pages:A,secs:['target','kpi','prod'],role:'member'},edwin:{pages:['main','team'],secs:['prod'],role:'member'}}})();
 let AUTH=null;try{AUTH=JSON.parse(localStorage.getItem(AUTH_KEY)||'null')}catch(e){}
 if(AUTH&&!(AUTH.token&&AUTH.user&&AUTH.user.pages&&AUTH.user.secs))AUTH=null;
+if(AUTH&&AUTH.demo&&!DEMO_OK)AUTH=null;
 const LOCKED=!!SHEET_URL;
 const canPage=p=>!LOCKED||(!!AUTH&&AUTH.user.pages.includes(p));
 const canSec=k=>!LOCKED||(!!AUTH&&(AUTH.user.secs.includes('*')||AUTH.user.secs.includes(k)));
@@ -1037,6 +1061,7 @@ document.addEventListener('click',e=>{
   else if(a==='tlquick')tlQuick();
   else if(a==='tledit')oOpen('tl',b.dataset.id);
   else if(a==='oview'){oview=b.dataset.v;render()}
+  else if(a==='anmode'){anMode=b.dataset.v;render()}
   else if(a==='iadd')oOpen('inbox');
   else if(a==='oedit')oOpen('order',b.dataset.id);
   else if(a==='iedit')oOpen('inbox',b.dataset.id);
@@ -1067,7 +1092,7 @@ document.addEventListener('click',e=>{
   else if(a==='th'){swapTh(b.dataset.t);setTimeout(segSync,0)}
   else if(a==='spadd'){const n=$('#s-pn').value.trim();if(n){try{const s=JSON.parse(localStorage.getItem('spica-pics')||'[]');if(!s.includes(n)&&!PICS.includes(n))localStorage.setItem('spica-pics',JSON.stringify([...s,n]))}catch(x){}$('#s-pn').value='';fillSetPics()}}
   else if(a==='spdel'){try{const s=JSON.parse(localStorage.getItem('spica-pics')||'[]');localStorage.setItem('spica-pics',JSON.stringify(s.filter(x=>x!==b.dataset.p)))}catch(x){}fillSetPics()}
-  else if(a==='account'){$('#ac-i').textContent=AUTH?AUTH.user.name+' ('+(AUTH.user.role==='admin'?'admin':'anggota')+') · username: '+AUTH.user.u:'';['#ac-o','#ac-n','#ac-n2'].forEach(x=>{$(x).value=''});$('#ac-e').textContent='';$('#ovA').hidden=false}
+  else if(a==='account'){$('#ac-i').textContent=AUTH?AUTH.user.name+' ('+(AUTH.user.role==='admin'?'admin':'anggota')+') · username: '+AUTH.user.u+(AUTH.demo?' · mode pratinjau':''):'';['#ac-o','#ac-n','#ac-n2'].forEach(x=>{$(x).value=''});$('#ac-e').textContent='';$('#ovA').hidden=false}
   else if(a==='acclose')$('#ovA').hidden=true;
   else if(a==='logout')logout();
   else if(a==='chpw')changePw();
@@ -1426,7 +1451,7 @@ document.addEventListener('pointercancel',dEnd);
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&dragS&&dragS.on){dragS.newIdx=dragS.idx;dragS.order=dragS.list.map((_,i)=>i);dragS.slot=dragS.R[dragS.idx].top;dragS.list.forEach((x,k)=>{if(k!==dragS.idx)x.style.transform='translateY(0px)'});dEnd()}});
 
 /* ===== Order Progress ===== */
-let tls=[],tunsub=null,orders=[],inbox=[],outs=[],ounsub=null,iunsub=null,uunsub=null,oArm=null,oForm=null,oview='main';
+let tls=[],tunsub=null,orders=[],inbox=[],outs=[],ounsub=null,iunsub=null,uunsub=null,oArm=null,oForm=null,oview='main',anMode='day';
 const OLS='spica-orders',ILS='spica-inbox',OUS='spica-outs',TLS='spica-tl';
 const lsGetA=k=>{try{return JSON.parse(localStorage.getItem(k)||'[]')}catch(e){return[]}};
 const PLATS=['VGen','Fiverr','Commission GG','Etsy','Market Lain'];
@@ -1494,6 +1519,43 @@ function outsPage(){
   const main=`<div class="tw"><div class="tc"><b>Daftar lemparan</b><span class="tcr">${U.length} pekerjaan ${clrBtn('u',U.length,'Hapus semua')}</span></div><div class="sc"><table class="otbl"><thead><tr><th>No</th><th>Tgl</th><th>Pekerjaan</th><th>Order / Klien</th><th>Dilempar ke</th><th class="num">Biaya (Rp)</th><th>Status Bayar</th><th>Catatan</th><th></th></tr></thead><tbody>${rows||'<tr><td colspan="9" class="sub">Belum ada lemparan pekerjaan bulan ini.</td></tr>'}<tr class="tot"><td colspan="5"><b>Total</b></td><td class="num"><b>${rpa(tot)}</b></td><td colspan="3"></td></tr></tbody></table></div></div>`;
   return `<div class="ohead"><h2>Lemparan Pekerjaan ${esc(mlabel(month))}</h2><button class="btn" data-a="uadd">+ Tambah lemparan</button></div><div class="sub" style="margin:-4px 0 14px">Catat pekerjaan yang dilempar ke freelancer atau pihak luar agar pengeluaran studio terpantau.</div><div class="osum">${sumT}${byW}</div>${main}`;
 }
+function inboxAnalytics(I){
+  const [y,m]=month.split('-').map(Number),dim=new Date(y,m,0).getDate(),td=today(),cur=td.slice(0,7)===month,shown=cur?+td.slice(8,10):dim;
+  if(!I.length)return `<div class="tw anl"><div class="tc"><b>Analitik Inbox</b></div><div class="anem">Belum ada inbox di ${esc(mlabel(month))}. Grafik muncul setelah ada inbox yang dicatat.</div></div>`;
+  const dd=x=>+(x.date||'').slice(8,10),per=Array(dim+1).fill(0),po=Array(dim+1).fill(0);
+  I.forEach(x=>{const d=dd(x);if(d>=1&&d<=dim){per[d]++;if(canon(x.status)==='Place Order')po[d]++}});
+  const cum=a=>{let s=0;return a.map((v,i)=>i?(s+=v):0)};
+  const A1=anMode==='cum'?cum(per):per,A2=anMode==='cum'?cum(po):po;
+  const mx=Math.max(3,...A1.slice(1,shown+1),...A2.slice(1,shown+1)),step=Math.ceil(mx/4),ym=step*4;
+  const nr=innerWidth<600,W=nr?460:720,H=nr?280:250,fs=nr?13:11,rd=nr?5:4,ml=nr?30:34,mr=14,mt=14,mb=26,X=d=>ml+(d-1)*(W-ml-mr)/Math.max(1,dim-1),Y=v=>mt+(1-v/ym)*(H-mt-mb);
+  const line=(a,c)=>{const pts=[];for(let d=1;d<=shown;d++)pts.push([X(d),Y(a[d])]);return `<path class="ln" style="stroke:var(${c})" d="${pts.map((q,i)=>(i?'L':'M')+q[0].toFixed(1)+' '+q[1].toFixed(1)).join('')}"/>`+pts.map(q=>`<circle class="pt" r="${rd}" cx="${q[0].toFixed(1)}" cy="${q[1].toFixed(1)}" style="fill:var(${c})"/>`).join('')};
+  const grid=Array.from({length:5},(_,i)=>{const v=i*step,yy=Y(v);return `<line class="gl" x1="${ml}" x2="${W-mr}" y1="${yy}" y2="${yy}"/><text class="ax" font-size="${fs}" x="${ml-8}" y="${yy+4}" text-anchor="end">${v}</text>`}).join('');
+  const xl=[...new Set([1,...Array.from({length:Math.floor(dim/5)},(_,i)=>(i+1)*5),dim])].filter(d=>d===1||d===dim||(d%5===0&&dim-d>=3)).map(d=>`<text class="ax" font-size="${fs}" x="${X(d)}" y="${H-6}" text-anchor="middle">${d}</text>`).join('');
+  const colW=(W-ml-mr)/Math.max(1,dim-1);
+  const hit=Array.from({length:shown},(_,i)=>{const d=i+1,lab=new Date(y,m-1,d).toLocaleDateString('id-ID',{weekday:'short',day:'numeric',month:'short'});
+    const tip=`<b>${lab}</b><br><i style="background:var(--a1)"></i>Inbox ${anMode==='cum'?'(kumulatif)':'masuk'}: <b>${A1[d]}</b><br><i style="background:var(--a2)"></i>Place Order${anMode==='cum'?' (kumulatif)':''}: <b>${A2[d]}</b>`;
+    return `<rect class="anh" x="${(X(d)-colW/2).toFixed(1)}" y="${mt}" width="${colW.toFixed(1)}" height="${H-mt-mb}" data-x="${X(d).toFixed(1)}" data-t="${esc(tip)}"/>`}).join('');
+  const tot=I.length,pot=po.reduce((a,b)=>a+b,0),conv=tot?Math.round(pot/tot*100):0,el=cur?+td.slice(8,10):dim,avg=(tot/Math.max(1,el)).toFixed(1).replace('.',',');
+  const bd=per.indexOf(Math.max(...per.slice(1))),bdN=per[bd];
+  const real=I.reduce((s,x)=>s+(+x.real||0),0);
+  let tr='';if(cur&&shown>=2){const df=per[shown]-per[shown-1];tr=df>0?`▲ naik ${df} dari kemarin`:df<0?`▼ turun ${-df} dari kemarin`:'▬ sama dengan kemarin'}
+  const stc=IST.map(k=>({k,n:I.filter(x=>canon(x.status)===k).length})),oth=tot-stc.reduce((a,b)=>a+b.n,0);if(oth>0)stc.push({k:'Lainnya',n:oth});
+  const mxs=Math.max(1,...stc.map(z=>z.n));
+  const bars=stc.map(z=>`<div><span>${esc(z.k)}</span><div class="tk"><i style="width:${(z.n/mxs*100).toFixed(1)}%"></i></div><em>${z.n} · ${Math.round(z.n/tot*100)}%</em></div>`).join('');
+  const rows=Array.from({length:shown},(_,i)=>i+1).map(d=>`<tr><td>${d} ${esc(new Date(y,m-1,d).toLocaleDateString('id-ID',{month:'short'}))}</td><td>${per[d]}</td><td>${po[d]}</td></tr>`).join('');
+  return `<div class="tw anl"><div class="tc"><b>Analitik Inbox</b><span class="tcr"><span class="seg"><button class="btn${anMode==='day'?' on':''}" data-a="anmode" data-v="day">Harian</button><button class="btn${anMode==='cum'?' on':''}" data-a="anmode" data-v="cum">Kumulatif</button></span></span></div>
+  <div class="anst"><div><span>Total inbox</span><b>${tot}</b><small>${tr||'bulan ini'}</small></div><div><span>Place Order</span><b>${pot}</b><small>${conv}% dari inbox</small></div><div><span>Rata-rata / hari</span><b>${avg}</b><small>${el} hari berjalan</small></div><div><span>Hari tersibuk</span><b>${bdN?'Tgl '+bd:'–'}</b><small>${bdN?bdN+' inbox':'belum ada'}</small></div><div><span>Total Real</span><b>${usd(real)}</b><small>dari semua inbox</small></div></div>
+  <div class="anlw"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Grafik inbox per hari ${esc(mlabel(month))}">${grid}${xl}<line id="an-x" class="hx" y1="${mt}" y2="${H-mb}" x1="0" x2="0" style="display:none"/>${line(A2,'--a2')}${line(A1,'--a1')}${hit}</svg><div id="an-tt"></div></div>
+  <div class="anlg"><span><i style="background:var(--a1)"></i>Inbox ${anMode==='cum'?'kumulatif':'masuk per hari'}</span><span><i style="background:var(--a2)"></i>Place Order${anMode==='cum'?' kumulatif':' per hari'}</span></div>
+  <div class="anbr">${bars}</div>
+  <details class="anlt"><summary>Lihat tabel harian</summary><table><thead><tr><th>Tanggal</th><th>Inbox</th><th>Place Order</th></tr></thead><tbody>${rows}</tbody></table></details></div>`;
+}
+(()=>{const mv=e=>{const t=document.getElementById('an-tt');if(!t)return;const r=e.target&&e.target.closest?e.target.closest('.anh'):null,x=document.getElementById('an-x');
+  if(!r){t.style.display='none';if(x)x.style.display='none';return}
+  const w=r.closest('.anlw'),wb=w.getBoundingClientRect(),rb=r.getBoundingClientRect();t.innerHTML=r.dataset.t;t.style.display='block';
+  let l=rb.left+rb.width/2-wb.left+14;if(l+t.offsetWidth>wb.width)l=rb.left+rb.width/2-wb.left-t.offsetWidth-14;t.style.left=Math.max(0,l)+'px';t.style.top='8px';
+  if(x){x.setAttribute('x1',r.dataset.x);x.setAttribute('x2',r.dataset.x);x.style.display=''}};
+  document.addEventListener('pointermove',mv);document.addEventListener('pointerdown',mv)})();
 function orderPage0(){
   const L=oList(),cfg=oCfg(),rate=+cfg.rate||0,tg=cfg.targets||{};
   const plats=[...new Set([...PLATS.slice(0,4),...L.map(o=>o.platform).filter(Boolean),...inbox.map(o=>o.platform).filter(Boolean)])];
@@ -1514,7 +1576,7 @@ function orderPage0(){
   const wk=WN.map((w,k)=>{const a=I.filter(x=>wkOf(x.date)===k);const t=f=>a.reduce((s,x)=>s+(+x[f]||0),0);
     const body=a.map((x,i)=>`<tr><td>${i+1}</td><td>${odm(x.date)}</td><td>${esc(x.name)||'–'}</td><td>${esc(x.product)||'–'}</td><td class="num">${usd(x.est)}</td><td class="num">${usd(x.budget)}</td><td class="num">${usd(x.agreed)}</td><td class="num">${usd(x.real)}</td><td>${pill(x.status)}</td><td>${x.platform?pr(x.platform):'–'}</td><td>${esc(x.account)||'–'}</td><td class="ac"><button class="ic" data-a="iedit" data-id="${esc(x.id)}">Ubah</button></td></tr>`).join('');
     return `<div class="tw wk"><div class="tc"><b>${w}</b><span class="tcr">${a.length} inbox ${clrBtn('w'+k,a.length,'Kosongkan')}</span></div><div class="sc"><table class="otbl"><thead><tr><th>No</th><th>Tgl</th><th>Nama</th><th>Produk</th><th class="num">Estimasi</th><th class="num">Budget Klien</th><th class="num">Agreed</th><th class="num">Real</th><th>Status</th><th>Platform</th><th>Akun</th><th></th></tr></thead><tbody>${body||'<tr><td colspan="12" class="sub emp">Belum ada inbox minggu ini.</td></tr>'}<tr class="tot"><td colspan="4">TOTAL</td><td class="num">${usd(t('est'))}</td><td class="num">${usd(t('budget'))}</td><td class="num">${usd(t('agreed'))}</td><td class="num">${usd(t('real'))}</td><td colspan="4"></td></tr></tbody></table></div></div>`}).join('');
-  return `<div class="divd first"><span>Rekap Order</span></div><div class="ohead" style="margin-top:14px"><h2>Rekap Order ${esc(mlabel(month))}</h2></div><div class="osum">${q}${d}${tv}</div><div class="divd"><span>Order Progress</span></div>${ot}<div class="divd"><span>Inbox Progress</span></div><div class="ohead" style="margin-top:14px"><h2>Inbox Progres ${esc(mlabel(month))}</h2><button class="btn" data-a="iadd">+ Tambah inbox</button></div>${wk}<datalist id="dl-p">${PRODS.map(x=>`<option value="${esc(x)}">`).join('')}</datalist>`;
+  return `<div class="divd first"><span>Rekap Order</span></div><div class="ohead" style="margin-top:14px"><h2>Rekap Order ${esc(mlabel(month))}</h2></div><div class="osum">${q}${d}${tv}</div><div class="divd"><span>Order Progress</span></div>${ot}<div class="divd"><span>Inbox Progress</span></div><div class="ohead" style="margin-top:14px"><h2>Inbox Progres ${esc(mlabel(month))}</h2><button class="btn" data-a="iadd">+ Tambah inbox</button></div>${inboxAnalytics(I)}${wk}<datalist id="dl-p">${PRODS.map(x=>`<option value="${esc(x)}">`).join('')}</datalist>`;
 }
 
 let tday=null;
@@ -1702,7 +1764,7 @@ let bootT=Date.now();const bootHide=()=>{const b=document.getElementById('boot')
 setTimeout(()=>{const x=document.getElementById('bootS');if(x)x.textContent='Koneksi lambat, masih mencoba…'},8000);setTimeout(bootHide,25000);
 function setMode(){$('#mode').textContent=sheetOn?'Data tersimpan di Google Sheets dan dibagikan ke tim':col?'Data tersimpan dan bisa dibuka tim yang punya akses':'Data tersimpan di browser ini saja'}
 render();
-function showLogin(){const b=document.getElementById('boot');if(b)b.remove();$('#login').hidden=false;setTimeout(()=>{try{$('#lg-u').focus()}catch(e){}},60)}
+function showLogin(){const b=document.getElementById('boot');if(b)b.remove();$('#login').hidden=false;$('#lg-n').hidden=REAL_HOSTS.includes(location.hostname);setTimeout(()=>{try{$('#lg-u').focus()}catch(e){}},60)}
 (()=>{
   const OPEN='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
   const SHUT='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3l18 18"/><path d="M10.6 5.1A10.6 10.6 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-3.2 4.1M6.5 6.6C3.7 8.4 2 12 2 12s3.6 7 10 7a10 10 0 0 0 4.2-.9"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>';
@@ -1716,9 +1778,10 @@ function showLogin(){const b=document.getElementById('boot');if(b)b.remove();$('
 })();
 async function srv(body){const r=await fetch(SHEET_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body)});return r.json()}
 $('#lf').addEventListener('submit',async e=>{
-  e.preventDefault();const u=$('#lg-u').value.trim(),p=$('#lg-p').value,er=$('#lg-e'),bt=$('#lg-b');
+  e.preventDefault();const u=$('#lg-u').value.trim(),p=$('#lg-p').value.trim(),er=$('#lg-e'),bt=$('#lg-b');
   if(!u||!p){er.textContent='Isi username dan password.';return}
   bt.disabled=true;bt.textContent='Memeriksa…';er.textContent='';
+  if(DEMO_OK){const k=u.toLowerCase(),d=DEMO_USERS[k]||{pages:['main','earn','order','team'],secs:['*'],role:'admin'};AUTH={token:'demo',demo:true,user:{u:k,name:u,role:d.role,pages:d.pages,secs:d.secs}};saveAuth();location.reload();return}
   try{
     const j=await srv({act:'login',u,p});
     if(j.ok&&j.token){let last='';try{last=localStorage.getItem('spica-lastu')||''}catch(x){}if(last&&last!==j.user.u)clearLocal();try{localStorage.setItem('spica-lastu',j.user.u)}catch(x){}AUTH={token:j.token,user:j.user};saveAuth();location.reload();return}
@@ -1727,10 +1790,11 @@ $('#lf').addEventListener('submit',async e=>{
   bt.disabled=false;bt.textContent='Masuk';
 });
 async function changePw(){
-  const o=$('#ac-o').value,n=$('#ac-n').value,n2=$('#ac-n2').value,er=$('#ac-e');er.textContent='';
+  const o=$('#ac-o').value.trim(),n=$('#ac-n').value.trim(),n2=$('#ac-n2').value.trim(),er=$('#ac-e');er.textContent='';
   if(!o||!n){er.textContent='Isi password sekarang dan password baru.';return}
   if(n.length<8){er.textContent='Password baru minimal 8 karakter.';return}
   if(n!==n2){er.textContent='Ulangi password baru dengan sama persis.';return}
+  if(AUTH&&AUTH.demo){er.textContent='Mode pratinjau: ganti password hanya bisa di website asli.';return}
   try{
     const j=await srv({act:'chpw',tok:AUTH&&AUTH.token,op_:o,np:n});
     if(j.error==='auth'){authFail();return}
@@ -1812,6 +1876,7 @@ async function migrateToSheet(sdb,p){
   };
   if(!SHEET_URL){legacy();bootHide();return}
   if(!AUTH){showLogin();return}
+  if(AUTH.demo){legacy();bootHide();return}
   $('#mode').textContent='Menyambungkan ke spreadsheet…';
   const sdb=makeSheetDb(SHEET_URL);
   Promise.race([sdb.ready,new Promise((_,r)=>setTimeout(()=>r(new Error('timeout')),15000))]).then(async()=>{
