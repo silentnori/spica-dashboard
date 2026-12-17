@@ -331,6 +331,22 @@ table th+th,table td+td{border-left:1px solid var(--ln)}
 .anem{padding:18px 14px;color:var(--mu);font-size:13px}
 @media(max-width:600px){.anbr>div{grid-template-columns:86px 1fr 56px}}
 :root[data-ui="retro"] .anst>div,:root[data-ui="retro"] #an-tt{border-radius:0}:root[data-ui="retro"] .anbr .tk,:root[data-ui="retro"] .anbr .tk i{border-radius:0}
+.anh2{display:flex;align-items:flex-end;gap:38px;flex-wrap:wrap;padding:20px 20px 2px}
+.ans b{display:block;font-size:42px;line-height:1;font-weight:800;letter-spacing:-.5px}
+.ans span{display:block;margin-top:8px;font-size:12px;letter-spacing:.12em;color:var(--mu);text-transform:uppercase}
+.ans em{font-style:normal;letter-spacing:0;text-transform:none;color:var(--ink);margin-left:10px;font-size:13px}.ans em u{text-decoration:none;color:var(--a1);font-weight:800}
+.anpills{margin-left:auto;display:flex;gap:8px}
+.anp{background:none;border:2px solid var(--ln);color:var(--ink);border-radius:99px;padding:7px 16px;font:inherit;font-size:12px;letter-spacing:.1em;text-transform:uppercase;cursor:pointer;transition:border-color .15s,background .15s}
+.anp:hover{border-color:var(--a1)}.anp.on{border-color:var(--a1);background:color-mix(in srgb,var(--a1) 20%,transparent)}
+.anlw .l1{fill:none;stroke:var(--a1);stroke-width:3.5;stroke-linecap:round;stroke-linejoin:round}
+.anlw .l2{fill:none;stroke:var(--mu);stroke-width:3;stroke-linecap:round;stroke-dasharray:.1 7;opacity:.85}
+.anlw .pt.hol{fill:var(--sf);stroke:var(--a1);stroke-width:2.5}.anlw .pt.dot{fill:var(--a1);stroke:var(--sf);stroke-width:2}.anlw .pt.dg{fill:var(--mu);stroke:var(--sf);stroke-width:2}
+.anlw .pl1 rect{fill:var(--sf);stroke:var(--a1);stroke-width:1.6}.anlw .pl1 text{fill:var(--ink)}
+.anlw .pl2 rect{fill:var(--sf);stroke:var(--mu);stroke-width:1.6;stroke-dasharray:.1 4;stroke-linecap:round}.anlw .pl2 text{fill:var(--mu)}
+#an-tt i.g{background:var(--mu)}
+.anst{grid-template-columns:repeat(auto-fit,minmax(140px,1fr));padding-top:8px}.anst b{font-size:18px}
+@media(max-width:600px){.anh2{gap:22px;padding:16px 14px 0}.ans b{font-size:32px}.anpills{margin-left:0;width:100%}.anp{flex:1;padding:8px 6px}}
+:root[data-ui="retro"] .anp{border-radius:0}:root[data-ui="retro"] .anlw .pl1 rect,:root[data-ui="retro"] .anlw .pl2 rect{rx:0}
 .tdpc{flex:none;background:var(--bg);color:var(--ink);border:1px solid var(--ln);border-radius:8px;padding:4px 6px;font:inherit;font-size:12px}
 .tdr.dn .tdn{text-decoration:line-through;opacity:.55}
 
@@ -1519,6 +1535,13 @@ function outsPage(){
   const main=`<div class="tw"><div class="tc"><b>Daftar lemparan</b><span class="tcr">${U.length} pekerjaan ${clrBtn('u',U.length,'Hapus semua')}</span></div><div class="sc"><table class="otbl"><thead><tr><th>No</th><th>Tgl</th><th>Pekerjaan</th><th>Order / Klien</th><th>Dilempar ke</th><th class="num">Biaya (Rp)</th><th>Status Bayar</th><th>Catatan</th><th></th></tr></thead><tbody>${rows||'<tr><td colspan="9" class="sub">Belum ada lemparan pekerjaan bulan ini.</td></tr>'}<tr class="tot"><td colspan="5"><b>Total</b></td><td class="num"><b>${rpa(tot)}</b></td><td colspan="3"></td></tr></tbody></table></div></div>`;
   return `<div class="ohead"><h2>Lemparan Pekerjaan ${esc(mlabel(month))}</h2><button class="btn" data-a="uadd">+ Tambah lemparan</button></div><div class="sub" style="margin:-4px 0 14px">Catat pekerjaan yang dilempar ke freelancer atau pihak luar agar pengeluaran studio terpantau.</div><div class="osum">${sumT}${byW}</div>${main}`;
 }
+const monoPath=pts=>{const n=pts.length;if(!n)return '';const f=v=>v.toFixed(1);if(n<2)return 'M'+f(pts[0][0])+' '+f(pts[0][1]);
+  const dx=[],m=[],t=[];for(let i=0;i<n-1;i++){dx[i]=pts[i+1][0]-pts[i][0];m[i]=(pts[i+1][1]-pts[i][1])/dx[i]}
+  t[0]=m[0];t[n-1]=m[n-2];for(let i=1;i<n-1;i++)t[i]=m[i-1]*m[i]<=0?0:(m[i-1]+m[i])/2;
+  for(let i=0;i<n-1;i++){if(m[i]===0){t[i]=0;t[i+1]=0}else{const A=t[i]/m[i],B=t[i+1]/m[i],h=Math.hypot(A,B);if(h>3){const k=3/h;t[i]=k*A*m[i];t[i+1]=k*B*m[i]}}}
+  let d='M'+f(pts[0][0])+' '+f(pts[0][1]);
+  for(let i=0;i<n-1;i++)d+='C'+f(pts[i][0]+dx[i]/3)+' '+f(pts[i][1]+t[i]*dx[i]/3)+' '+f(pts[i+1][0]-dx[i]/3)+' '+f(pts[i+1][1]-t[i+1]*dx[i]/3)+' '+f(pts[i+1][0])+' '+f(pts[i+1][1]);
+  return d};
 function inboxAnalytics(I){
   const [y,m]=month.split('-').map(Number),dim=new Date(y,m,0).getDate(),td=today(),cur=td.slice(0,7)===month,shown=cur?+td.slice(8,10):dim;
   if(!I.length)return `<div class="tw anl"><div class="tc"><b>Analitik Inbox</b></div><div class="anem">Belum ada inbox di ${esc(mlabel(month))}. Grafik muncul setelah ada inbox yang dicatat.</div></div>`;
@@ -1526,35 +1549,46 @@ function inboxAnalytics(I){
   I.forEach(x=>{const d=dd(x);if(d>=1&&d<=dim){per[d]++;if(canon(x.status)==='Place Order')po[d]++}});
   const cum=a=>{let s=0;return a.map((v,i)=>i?(s+=v):0)};
   const A1=anMode==='cum'?cum(per):per,A2=anMode==='cum'?cum(po):po;
-  const mx=Math.max(3,...A1.slice(1,shown+1),...A2.slice(1,shown+1)),step=Math.ceil(mx/4),ym=step*4;
-  const nr=innerWidth<600,W=nr?460:720,H=nr?280:250,fs=nr?13:11,rd=nr?5:4,ml=nr?30:34,mr=14,mt=14,mb=26,X=d=>ml+(d-1)*(W-ml-mr)/Math.max(1,dim-1),Y=v=>mt+(1-v/ym)*(H-mt-mb);
-  const line=(a,c)=>{const pts=[];for(let d=1;d<=shown;d++)pts.push([X(d),Y(a[d])]);return `<path class="ln" style="stroke:var(${c})" d="${pts.map((q,i)=>(i?'L':'M')+q[0].toFixed(1)+' '+q[1].toFixed(1)).join('')}"/>`+pts.map(q=>`<circle class="pt" r="${rd}" cx="${q[0].toFixed(1)}" cy="${q[1].toFixed(1)}" style="fill:var(${c})"/>`).join('')};
-  const grid=Array.from({length:5},(_,i)=>{const v=i*step,yy=Y(v);return `<line class="gl" x1="${ml}" x2="${W-mr}" y1="${yy}" y2="${yy}"/><text class="ax" font-size="${fs}" x="${ml-8}" y="${yy+4}" text-anchor="end">${v}</text>`}).join('');
-  const xl=[...new Set([1,...Array.from({length:Math.floor(dim/5)},(_,i)=>(i+1)*5),dim])].filter(d=>d===1||d===dim||(d%5===0&&dim-d>=3)).map(d=>`<text class="ax" font-size="${fs}" x="${X(d)}" y="${H-6}" text-anchor="middle">${d}</text>`).join('');
+  const mx=Math.max(3,...A1.slice(1,shown+1),...A2.slice(1,shown+1))*1.12;
+  const nr=innerWidth<600,W=nr?460:720,H=nr?300:300,fs=nr?13:12,mr=nr?84:104,ml=nr?10:16,mt=22,mb=34,base=H-mb,pw=nr?70:88;
+  const X=d=>ml+(d-1)*(W-ml-mr)/Math.max(1,dim-1),Y=v=>mt+(1-v/mx)*(base-mt);
+  const P1=[],P2=[];for(let d=1;d<=shown;d++){P1.push([X(d),Y(A1[d])]);P2.push([X(d),Y(A2[d])])}
+  const d1=monoPath(P1),d2=monoPath(P2),lx=P1[P1.length-1][0];
+  const area=P1.length>1?`<path d="${d1}L${lx.toFixed(1)} ${base}L${P1[0][0].toFixed(1)} ${base}Z" fill="url(#anG)"/>`:'';
+  const pk=[];for(let d=1;d<shown;d++){if(A1[d]>0&&A1[d]>=(A1[d-1]||0)&&A1[d]>=A1[d+1]&&(d===1||A1[d]>A1[d-1]||A1[d]>A1[d+1]))pk.push(d)}
+  const marks=pk.sort((a,b)=>A1[b]-A1[a]).slice(0,5).map(d=>`<circle class="pt hol" r="5" cx="${X(d).toFixed(1)}" cy="${Y(A1[d]).toFixed(1)}"/>`).join('')+`<circle class="pt dot" r="6.5" cx="${lx.toFixed(1)}" cy="${P1[P1.length-1][1].toFixed(1)}"/>`;
+  let y1=P1[P1.length-1][1],y2=P2[P2.length-1][1];const gap=24;if(Math.abs(y1-y2)<gap){const mid=(y1+y2)/2,up=y1<=y2?-1:1;y1=mid+up*gap/2;y2=mid-up*gap/2}
+  const cl=v=>Math.max(mt,Math.min(base-4,v));y1=cl(y1);y2=cl(y2);
+  const px=Math.min(lx+16,W-pw-2);
+  const pill=(yy,txt,cls)=>`<g class="${cls}"><rect x="${px.toFixed(1)}" y="${(yy-10).toFixed(1)}" width="${pw}" height="20" rx="10"/><text x="${(px+pw/2).toFixed(1)}" y="${(yy+4).toFixed(1)}" text-anchor="middle" font-size="${fs-2}">${txt}</text></g>`;
+  const xl=[...new Set([1,...Array.from({length:Math.floor(dim/5)},(_,i)=>(i+1)*5),dim])].filter(d=>d===1||d===dim||(d%5===0&&dim-d>=3)).map(d=>`<text class="ax" font-size="${fs}" x="${X(d).toFixed(1)}" y="${H-8}" text-anchor="middle">${d}</text>`).join('');
   const colW=(W-ml-mr)/Math.max(1,dim-1);
   const hit=Array.from({length:shown},(_,i)=>{const d=i+1,lab=new Date(y,m-1,d).toLocaleDateString('id-ID',{weekday:'short',day:'numeric',month:'short'});
-    const tip=`<b>${lab}</b><br><i style="background:var(--a1)"></i>Inbox ${anMode==='cum'?'(kumulatif)':'masuk'}: <b>${A1[d]}</b><br><i style="background:var(--a2)"></i>Place Order${anMode==='cum'?' (kumulatif)':''}: <b>${A2[d]}</b>`;
-    return `<rect class="anh" x="${(X(d)-colW/2).toFixed(1)}" y="${mt}" width="${colW.toFixed(1)}" height="${H-mt-mb}" data-x="${X(d).toFixed(1)}" data-t="${esc(tip)}"/>`}).join('');
+    const tip=`<b>${lab}</b><br><i style="background:var(--a1)"></i>Inbox ${anMode==='cum'?'(kumulatif)':'masuk'}: <b>${A1[d]}</b><br><i class="g"></i>Place Order${anMode==='cum'?' (kumulatif)':''}: <b>${A2[d]}</b>`;
+    return `<rect class="anh" x="${(X(d)-colW/2).toFixed(1)}" y="${mt-10}" width="${colW.toFixed(1)}" height="${base-mt+10}" data-x="${X(d).toFixed(1)}" data-y1="${Y(A1[d]).toFixed(1)}" data-y2="${Y(A2[d]).toFixed(1)}" data-t="${esc(tip)}"/>`}).join('');
   const tot=I.length,pot=po.reduce((a,b)=>a+b,0),conv=tot?Math.round(pot/tot*100):0,el=cur?+td.slice(8,10):dim,avg=(tot/Math.max(1,el)).toFixed(1).replace('.',',');
   const bd=per.indexOf(Math.max(...per.slice(1))),bdN=per[bd];
   const real=I.reduce((s,x)=>s+(+x.real||0),0);
-  let tr='';if(cur&&shown>=2){const df=per[shown]-per[shown-1];tr=df>0?`▲ naik ${df} dari kemarin`:df<0?`▼ turun ${-df} dari kemarin`:'▬ sama dengan kemarin'}
+  let tr='bulan ini';if(cur&&shown>=2){const df=per[shown]-per[shown-1];tr=df>0?`▲ naik ${df} dari kemarin`:df<0?`▼ turun ${-df} dari kemarin`:'▬ sama dengan kemarin'}
   const stc=IST.map(k=>({k,n:I.filter(x=>canon(x.status)===k).length})),oth=tot-stc.reduce((a,b)=>a+b.n,0);if(oth>0)stc.push({k:'Lainnya',n:oth});
   const mxs=Math.max(1,...stc.map(z=>z.n));
   const bars=stc.map(z=>`<div><span>${esc(z.k)}</span><div class="tk"><i style="width:${(z.n/mxs*100).toFixed(1)}%"></i></div><em>${z.n} · ${Math.round(z.n/tot*100)}%</em></div>`).join('');
   const rows=Array.from({length:shown},(_,i)=>i+1).map(d=>`<tr><td>${d} ${esc(new Date(y,m-1,d).toLocaleDateString('id-ID',{month:'short'}))}</td><td>${per[d]}</td><td>${po[d]}</td></tr>`).join('');
-  return `<div class="tw anl"><div class="tc"><b>Analitik Inbox</b><span class="tcr"><span class="seg"><button class="btn${anMode==='day'?' on':''}" data-a="anmode" data-v="day">Harian</button><button class="btn${anMode==='cum'?' on':''}" data-a="anmode" data-v="cum">Kumulatif</button></span></span></div>
-  <div class="anst"><div><span>Total inbox</span><b>${tot}</b><small>${tr||'bulan ini'}</small></div><div><span>Place Order</span><b>${pot}</b><small>${conv}% dari inbox</small></div><div><span>Rata-rata / hari</span><b>${avg}</b><small>${el} hari berjalan</small></div><div><span>Hari tersibuk</span><b>${bdN?'Tgl '+bd:'–'}</b><small>${bdN?bdN+' inbox':'belum ada'}</small></div><div><span>Total Real</span><b>${usd(real)}</b><small>dari semua inbox</small></div></div>
-  <div class="anlw"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Grafik inbox per hari ${esc(mlabel(month))}">${grid}${xl}<line id="an-x" class="hx" y1="${mt}" y2="${H-mb}" x1="0" x2="0" style="display:none"/>${line(A2,'--a2')}${line(A1,'--a1')}${hit}</svg><div id="an-tt"></div></div>
-  <div class="anlg"><span><i style="background:var(--a1)"></i>Inbox ${anMode==='cum'?'kumulatif':'masuk per hari'}</span><span><i style="background:var(--a2)"></i>Place Order${anMode==='cum'?' kumulatif':' per hari'}</span></div>
+  return `<div class="tw anl"><div class="tc"><b>Analitik Inbox</b><span class="tcr sub" style="font-size:11px">${esc(mlabel(month))}</span></div>
+  <div class="anh2"><div class="ans"><b>${tot}</b><span>Inbox</span></div><div class="ans"><b>${pot}</b><span>Place Order<em><u>↑</u> ${conv}% konversi</em></span></div><div class="anpills"><button class="anp${anMode==='day'?' on':''}" data-a="anmode" data-v="day">Harian</button><button class="anp${anMode==='cum'?' on':''}" data-a="anmode" data-v="cum">Kumulatif</button></div></div>
+  <div class="anlw"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Grafik inbox per hari ${esc(mlabel(month))}"><defs><linearGradient id="anG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--a1);stop-opacity:.34"/><stop offset="1" style="stop-color:var(--a1);stop-opacity:0"/></linearGradient></defs>
+  ${xl}<line id="an-x" class="hx" y1="${mt-10}" y2="${base}" x1="0" x2="0" style="display:none"/>${area}<path class="l2" d="${d2}"/><path class="l1" d="${d1}"/>${marks}${pill(y1,'Inbox','pl1')}${pill(y2,'Place Order','pl2')}<circle id="an-d1" class="pt dot" r="6.5" style="display:none"/><circle id="an-d2" class="pt dg" r="5" style="display:none"/>${hit}</svg><div id="an-tt"></div></div>
+  <div class="anst"><div><span>Rata-rata / hari</span><b>${avg}</b><small>${el} hari berjalan</small></div><div><span>Hari tersibuk</span><b>${bdN?'Tgl '+bd:'–'}</b><small>${bdN?bdN+' inbox':'belum ada'}</small></div><div><span>Dibanding kemarin</span><b>${cur&&shown>=2?(per[shown]-per[shown-1]>0?'+':'')+(per[shown]-per[shown-1]):'–'}</b><small>${tr}</small></div><div><span>Total Real</span><b>${usd(real)}</b><small>dari semua inbox</small></div></div>
   <div class="anbr">${bars}</div>
   <details class="anlt"><summary>Lihat tabel harian</summary><table><thead><tr><th>Tanggal</th><th>Inbox</th><th>Place Order</th></tr></thead><tbody>${rows}</tbody></table></details></div>`;
 }
-(()=>{const mv=e=>{const t=document.getElementById('an-tt');if(!t)return;const r=e.target&&e.target.closest?e.target.closest('.anh'):null,x=document.getElementById('an-x');
-  if(!r){t.style.display='none';if(x)x.style.display='none';return}
+(()=>{const mv=e=>{const t=document.getElementById('an-tt');if(!t)return;const r=e.target&&e.target.closest?e.target.closest('.anh'):null,x=document.getElementById('an-x'),d1=document.getElementById('an-d1'),d2=document.getElementById('an-d2');
+  if(!r){t.style.display='none';[x,d1,d2].forEach(q=>{if(q)q.style.display='none'});return}
   const w=r.closest('.anlw'),wb=w.getBoundingClientRect(),rb=r.getBoundingClientRect();t.innerHTML=r.dataset.t;t.style.display='block';
   let l=rb.left+rb.width/2-wb.left+14;if(l+t.offsetWidth>wb.width)l=rb.left+rb.width/2-wb.left-t.offsetWidth-14;t.style.left=Math.max(0,l)+'px';t.style.top='8px';
-  if(x){x.setAttribute('x1',r.dataset.x);x.setAttribute('x2',r.dataset.x);x.style.display=''}};
+  if(x){x.setAttribute('x1',r.dataset.x);x.setAttribute('x2',r.dataset.x);x.style.display=''}
+  if(d2){d2.setAttribute('cx',r.dataset.x);d2.setAttribute('cy',r.dataset.y2);d2.style.display=''}
+  if(d1){d1.setAttribute('cx',r.dataset.x);d1.setAttribute('cy',r.dataset.y1);d1.style.display=''}};
   document.addEventListener('pointermove',mv);document.addEventListener('pointerdown',mv)})();
 function orderPage0(){
   const L=oList(),cfg=oCfg(),rate=+cfg.rate||0,tg=cfg.targets||{};
