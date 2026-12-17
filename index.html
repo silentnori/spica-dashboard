@@ -539,10 +539,22 @@ body{font-size:15px}
 @keyframes bootB{0%{left:-40%}100%{left:100%}}
 :root[data-ui="retro"] #boot .bb,:root[data-ui="retro"] #boot .bb i{border-radius:0}:root[data-ui="retro"] #boot .bb i{animation-timing-function:steps(10,end)}
 @media (prefers-reduced-motion:reduce){#boot .logo,#boot .bb i{animation:none}#boot .bb i{width:100%}}
+#login{position:fixed;inset:0;z-index:99998;display:flex;align-items:center;justify-content:center;background:var(--bg);color:var(--ink);padding:20px;overflow:auto}#login[hidden]{display:none}
+#lf{width:100%;max-width:340px;display:grid;gap:14px;justify-items:center;text-align:center}
+#lf .logo{margin:6px 0 2px}#lf .bt{font-weight:700;font-size:18px}#lf .bs{font-size:13px;color:var(--mu);margin-top:-6px}
+#lf label{display:grid;gap:6px;width:100%;text-align:left;font-size:13px;color:var(--mu)}
+#lf input{background:var(--bg);color:var(--ink);border:1px solid var(--ln);border-radius:12px;padding:12px;font:inherit;font-size:15px;width:100%;box-sizing:border-box}
+#lf input:focus{outline:2px solid var(--ac);outline-offset:1px}
+#lf .btn{width:100%;padding:12px}.lg-e{color:#f87171;min-height:1.3em;font-size:13px;width:100%;text-align:left}
+:root[data-ui="retro"] #lf input{border-radius:0;border:2px solid var(--bd)}
 </style>
 </head>
 <body>
 <div id="boot" role="status" aria-live="polite"><div class="logo" aria-hidden="true"></div><div><div class="bt">Spica Studio</div><div class="bs" id="bootS">Memuat data dari spreadsheet…</div></div><div class="bb"><i></i></div></div>
+<div id="login" hidden><form id="lf" autocomplete="on" novalidate><div class="logo" aria-hidden="true"></div><div class="bt">Spica Studio</div><div class="bs">Masuk untuk membuka dashboard</div>
+<label>Username<input id="lg-u" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="40"></label>
+<label>Password<input id="lg-p" type="password" autocomplete="current-password" maxlength="100"></label>
+<div class="lg-e" id="lg-e" role="alert"></div><button class="btn pri" id="lg-b" type="submit">Masuk</button></form></div>
 <div class="wrap">
   <div class="top">
     <div class="brand"><div class="logo" role="img" aria-label="Logo Spica Studio"></div><div><h1>Target &amp; KPI Spica Studio</h1><div class="sub" id="mode">Memuat…</div></div></div>
@@ -554,6 +566,7 @@ body{font-size:15px}
       
       <button class="btn tgl" data-a="theme" id="thm" aria-label="Ganti tema" title="Ganti tema"><svg class="moon" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><svg class="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
       <button class="btn tgl stg" data-a="settings" aria-label="Pengaturan" title="Pengaturan"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
+      <button class="btn tgl" data-a="account" id="usr" aria-label="Akun" title="Akun" style="display:none"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></button>
     </div>
   </div>
   <div class="tabs" id="tabs"><span class="glens" id="glens" aria-hidden="true"></span><button class="tab on" data-a="view" data-v="main">Target &amp; KPI</button><button class="tab" data-a="view" data-v="earn">Earning</button><button class="tab" data-a="view" data-v="order">Daily Progress Update</button><button class="tab" data-a="view" data-v="team">Timeline Team</button></div>
@@ -571,7 +584,7 @@ body{font-size:15px}
 <div class="ov" id="ov" hidden>
   <div class="dlg" role="dialog" aria-modal="true" aria-labelledby="dt">
     <h2 id="dt">Tambah item</h2>
-    <label>Bagian<select id="f-s"><option value="target">Target</option><option value="kpi">KPI Market</option><option value="sdm">KPI SDM</option></select></label>
+    <label>Bagian<select id="f-s"><option value="target">Target</option><option value="kpi">KPI Market</option><option value="sdm">KPI SDM</option><option value="prod">KPI Produksi</option></select></label>
     <label>Tabel / grup (mis. KPI Akun Kana)<input id="f-g" list="gl" maxlength="80"></label>
     <label><span id="l-t">Nama target</span><input id="f-t" maxlength="160"></label>
     <div class="two">
@@ -624,6 +637,18 @@ body{font-size:15px}
     <div><div class="lbl">Wallpaper (hanya di browser ini)</div><div class="two2 r"><button class="btn" data-a="wpick">Upload wallpaper</button><button class="btn" data-a="wclear">Hapus wallpaper</button></div><input type="file" id="wfile" accept="image/*" hidden><div class="lbl" style="margin-top:10px">Gelapkan wallpaper agar tulisan tetap jelas</div><input type="range" id="wdim" min="0" max="95" value="55" style="width:100%;accent-color:var(--ac)"><div class="lbl" style="margin-top:10px">Blur wallpaper</div><input type="range" id="wblur" min="0" max="24" value="0" style="width:100%;accent-color:var(--ac)"></div>
     <div><div class="lbl">Daftar PIC</div><div class="chips2" id="s-pics"></div><div class="two2 r"><input id="s-pn" maxlength="40" placeholder="Nama PIC baru"><button class="btn" data-a="spadd">Tambah PIC</button></div></div>
     <div class="acts"><button class="btn pri" data-a="sclose">Selesai</button></div>
+  </div>
+</div>
+<div class="ov" id="ovA" hidden>
+  <div class="dlg" role="dialog" aria-modal="true" aria-labelledby="ac-t">
+    <h2 id="ac-t">Akun</h2>
+    <div class="sub" id="ac-i"></div>
+    <div class="lbl">Ganti password</div>
+    <label>Password sekarang<input id="ac-o" type="password" autocomplete="current-password" maxlength="100"></label>
+    <label>Password baru (minimal 8 karakter)<input id="ac-n" type="password" autocomplete="new-password" maxlength="100"></label>
+    <label>Ulangi password baru<input id="ac-n2" type="password" autocomplete="new-password" maxlength="100"></label>
+    <div class="lg-e" id="ac-e" role="alert"></div>
+    <div class="acts"><button class="btn" data-a="logout" style="margin-right:auto;color:var(--lo)">Keluar</button><button class="btn" data-a="acclose">Tutup</button><button class="btn pri" data-a="chpw">Simpan password</button></div>
   </div>
 </div>
 <div class="ov" id="ov5" hidden>
@@ -800,7 +825,21 @@ async function copyPrev(){
 /* tabel terpisah, earning market, PIC bawaan */
 const PICS=['Adit','Yudha','Genta','Faisal','Elsha','Edwin','Freelance'];
 const GRPS=['Target Studio','KPI Akun Fiverr & Commission GG Akaneko','KPI Akun Commission GG dan VGen Kana','KPI Akun Fiverr dan VGen Fujiharu','KPI Akun Commission GG & VGen Tera','KPI Akun Baru Misaki','KPI Akun VGen Nyahito','KPI SDM Spica'];
-const SEC={target:'Target',kpi:'KPI Market',sdm:'KPI SDM'};
+const SHEET_URL='https://script.google.com/macros/s/AKfycbzEEy-vFJIeDLW7pDlOl7Sfouy6bT6ZayUpTkSSvnACFLr788ye2FqhwBh7S8KCfPsPAQ/exec';
+/* ===== Login & izin (izin sebenarnya dicek di server Apps Script; ini hanya mengatur tampilan) ===== */
+const AUTH_KEY='spica-auth',LOCAL_KEYS=['spica-kpi-items','spica-kpi-earn','spica-orders','spica-inbox','spica-outs','spica-tl','spica-notes','spica-gimg','spica-gcol','spica-gord','spica-months'];
+let AUTH=null;try{AUTH=JSON.parse(localStorage.getItem(AUTH_KEY)||'null')}catch(e){}
+if(AUTH&&!(AUTH.token&&AUTH.user&&AUTH.user.pages&&AUTH.user.secs))AUTH=null;
+const LOCKED=!!SHEET_URL;
+const canPage=p=>!LOCKED||(!!AUTH&&AUTH.user.pages.includes(p));
+const canSec=k=>!LOCKED||(!!AUTH&&(AUTH.user.secs.includes('*')||AUTH.user.secs.includes(k)));
+const isAdm=()=>!LOCKED||(!!AUTH&&AUTH.user.secs.includes('*'));
+const firstView=()=>['main','earn','order','team'].find(canPage)||'main';
+const saveAuth=()=>{try{localStorage.setItem(AUTH_KEY,JSON.stringify(AUTH))}catch(e){}};
+function clearLocal(){LOCAL_KEYS.forEach(k=>{try{localStorage.removeItem(k)}catch(e){}})}
+function logout(){clearLocal();try{localStorage.removeItem(AUTH_KEY)}catch(e){}location.reload()}
+let authFailing=false;function authFail(){if(authFailing)return;authFailing=true;logout()}
+const SEC={target:'Target',kpi:'KPI Market',sdm:'KPI SDM',prod:'KPI Produksi'};
 const secOf=i=>i.sec||(/target/i.test(i.group||'')?'target':'kpi');
 let newSec='target',newGrp='',dbh=null,ecol=null,earn=[],eunsub=null,eId=null,earmed=null;
 const lbl=k=>SEC[k]||String(k).slice(2);
@@ -924,7 +963,14 @@ function earnHtml(){
   const body=rs.map(r=>`<tr data-id="${esc(r.id)}"><td style="box-shadow:inset 3px 0 0 ${PCOL[r.platform]||'#9ca3af'}">${ppill(r.platform)}</td><td>${esc(r.account)}</td>${inp(r,'paypal')}${inp(r,'stripe')}${inp(r,'clearing')}${inp(r,'available')}<td><b>${usd(etot(r))}</b></td><td class="ac"><button class="ic" data-a="eedit">Ubah</button></td></tr>`).join('');
   return `<div class="sh"><h2>Total earning akun market</h2></div><div class="tw"><div class="tc"><b>Earning bulan ini (USD)</b><span class="tcr">${usd(tot)} ${rs.length?(earmed==="all"?`<button class="ic late" data-a="eclr">Yakin hapus ${rs.length}?</button>`:`<button class="ic" data-a="eclr">Hapus semua</button>`):''} <button class="ic" data-a="eadd">+ Tambah akun</button></span></div><div class="sc"><table><thead><tr><th>Platform</th><th>Akun</th><th>PayPal</th><th>Stripe</th><th>Payment Being Cleared<div class="sub" style="font-size:11px">belum masuk total</div></th><th>Balance Available</th><th>Total</th><th></th></tr></thead><tbody>${body||'<tr><td colspan="8" class="sub">Belum ada akun. Klik + Tambah akun di pojok kanan atas tabel.</td></tr>'}</tbody><tfoot><tr><td colspan="6">Total semua akun</td><td colspan="2">${usd(tot)}</td></tr></tfoot></table></div><div class="chips tg"><span>Belum rilis: <b>${usd(rs.reduce((s,r)=>s+(rel(r,'clearing')?(+r.clearing||0):0),0))}</b></span>${Object.entries(by).map(([k,v])=>`<span><i style="display:inline-block;width:9px;height:9px;border-radius:50%;background:${PCOL[k]||'#9ca3af'};margin-right:6px"></i>${esc(k)}: <b>${usd(v)}</b></span>`).join('')}<span>Target earning: <input type="number" step="any" min="0" value="${tg}" data-act="etarget" aria-label="Target earning USD"></span><div class="pw2" style="flex:1"><div class="bar ${cls(pp)}"><i style="width:${Math.min(pp,1)*100}%"></i></div><b>${Math.round(pp*100)}%</b></div></div></div>`;
 }
+function applyPerms(){
+  if(!canPage(view))view=firstView();
+  document.querySelectorAll('.tab').forEach(t=>{t.style.display=canPage(t.dataset.v)?'':'none'});
+  const ub=$('#usr');if(ub){ub.style.display=LOCKED&&AUTH?'':'none';if(AUTH)ub.title='Akun: '+AUTH.user.name}
+  const tt=document.querySelector('#tools [data-a=add][data-top]');if(tt)tt.style.display=canSec('target')?'':'none';
+}
 function render(){
+  applyPerms();
   const [y,m]=month.split('-').map(Number);
   $('#mo').textContent=new Date(y,m-1,1).toLocaleDateString('id-ID',{month:'long',year:'numeric'});
   const pics=[...new Set([...PICS,...items.map(i=>i.pic).filter(Boolean)])];
@@ -934,11 +980,12 @@ function render(){
   const vis=items.filter(i=>!flt||i.pic===flt).sort(byDl);
   const p=avg(vis),done=vis.filter(i=>prog(i)>=1).length,lt=vis.filter(late).length,C=2*Math.PI*54;
   const tot=erows().reduce((s,r)=>s+etot(r),0),tg=etarget();
-  $('#hero').innerHTML=`<div class="ring"><svg width="132" height="132" viewBox="0 0 132 132"><circle cx="66" cy="66" r="54" fill="none" stroke="var(--ln)" stroke-width="12"/><circle cx="66" cy="66" r="54" fill="none" stroke="url(#rg)" stroke-width="12" stroke-linecap="round" stroke-dasharray="${C*p} ${C}"/><defs><linearGradient id="rg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:var(--g1)"/><stop offset="1" style="stop-color:var(--g2)"/></linearGradient></defs></svg><b>${Math.round(p*100)}%</b></div><div class="stats"><div class="stat"><span>Progres target dan KPI bulan ini</span><b>${Math.round(p*100)}%</b></div><div class="stat"><span>Item selesai</span><b>${done} dari ${vis.length}</b></div><div class="stat"><span>Lewat deadline, belum selesai</span><b class="${lt?'late':''}">${lt}</b></div><div class="stat"><span>Total earning market</span><b>${usd(tot)}${tg?' dari '+usd(tg):''}</b></div></div>`;
+  $('#hero').innerHTML=`<div class="ring"><svg width="132" height="132" viewBox="0 0 132 132"><circle cx="66" cy="66" r="54" fill="none" stroke="var(--ln)" stroke-width="12"/><circle cx="66" cy="66" r="54" fill="none" stroke="url(#rg)" stroke-width="12" stroke-linecap="round" stroke-dasharray="${C*p} ${C}"/><defs><linearGradient id="rg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:var(--g1)"/><stop offset="1" style="stop-color:var(--g2)"/></linearGradient></defs></svg><b>${Math.round(p*100)}%</b></div><div class="stats"><div class="stat"><span>Progres target dan KPI bulan ini</span><b>${Math.round(p*100)}%</b></div><div class="stat"><span>Item selesai</span><b>${done} dari ${vis.length}</b></div><div class="stat"><span>Lewat deadline, belum selesai</span><b class="${lt?'late':''}">${lt}</b></div>${canPage('earn')?`<div class="stat"><span>Total earning market</span><b>${usd(tot)}${tg?' dari '+usd(tg):''}</b></div>`:''}</div>`;
   const by=k=>vis.filter(i=>secOf(i)===k);
   const ck=[...new Set([...cats().map(c=>'c:'+c.name),...items.map(secOf).filter(k=>k.startsWith('c:'))])];
-  const so=$('#f-s'),cur=so.value;so.innerHTML=(dlgOnlyT?[['target','Target']]:[['target','Target'],['kpi','KPI Market'],['sdm','KPI SDM'],...ck.map(k=>[k,k.slice(2)])]).map(([v,l])=>`<option value="${esc(v)}">${esc(l)}</option>`).join('');so.value=cur||'target';updL();
-  $('#list').innerHTML=view==='earn'?earnHtml():'<div class="divd first"><span>Target Studio</span></div>'+secHtml('target',by('target'))+'<div class="divd"><span>KPI Studio</span></div>'+secHtml('kpi',by('kpi'))+secHtml('sdm',by('sdm'))+ck.map(k=>secHtml(k,by(k))).join('')+'<div class="addcat"><button class="btn" data-a="cadd">+ Tambah kategori KPI</button></div>';
+  const so=$('#f-s'),cur=so.value;so.innerHTML=(dlgOnlyT?[['target','Target']]:[['target','Target'],['kpi','KPI Market'],['sdm','KPI SDM'],['prod','KPI Produksi'],...ck.map(k=>[k,k.slice(2)])].filter(([v])=>canSec(v))).map(([v,l])=>`<option value="${esc(v)}">${esc(l)}</option>`).join('');so.value=cur||'target';updL();
+  const sx=k=>canSec(k)?secHtml(k,by(k)):'';
+  $('#list').innerHTML=view==='earn'?earnHtml():(canSec('target')?'<div class="divd first"><span>Target Studio</span></div>'+sx('target'):'')+(['kpi','sdm','prod'].some(canSec)?'<div class="divd'+(canSec('target')?'':' first')+'"><span>KPI Studio</span></div>':'')+sx('kpi')+sx('sdm')+sx('prod')+(isAdm()?ck.map(k=>secHtml(k,by(k))).join('')+'<div class="addcat"><button class="btn" data-a="cadd">+ Tambah kategori KPI</button></div>':'');
   if(view==='earn')$('#hero').innerHTML=earnHero();
   $('#tools').classList.toggle('earnv',view==='earn');
   if(view==='order'){$('#list').innerHTML=orderPage()}
@@ -1016,6 +1063,10 @@ document.addEventListener('click',e=>{
   else if(a==='th'){swapTh(b.dataset.t);setTimeout(segSync,0)}
   else if(a==='spadd'){const n=$('#s-pn').value.trim();if(n){try{const s=JSON.parse(localStorage.getItem('spica-pics')||'[]');if(!s.includes(n)&&!PICS.includes(n))localStorage.setItem('spica-pics',JSON.stringify([...s,n]))}catch(x){}$('#s-pn').value='';fillSetPics()}}
   else if(a==='spdel'){try{const s=JSON.parse(localStorage.getItem('spica-pics')||'[]');localStorage.setItem('spica-pics',JSON.stringify(s.filter(x=>x!==b.dataset.p)))}catch(x){}fillSetPics()}
+  else if(a==='account'){$('#ac-i').textContent=AUTH?AUTH.user.name+' ('+(AUTH.user.role==='admin'?'admin':'anggota')+') · username: '+AUTH.user.u:'';['#ac-o','#ac-n','#ac-n2'].forEach(x=>{$(x).value=''});$('#ac-e').textContent='';$('#ovA').hidden=false}
+  else if(a==='acclose')$('#ovA').hidden=true;
+  else if(a==='logout')logout();
+  else if(a==='chpw')changePw();
   else if(a==='view'){view=b.dataset.v;try{location.hash=view==='earn'?'earning':view==='order'?'order-progress':view==='team'?'timeline-team':'target-kpi'}catch(x){}render();$('#list').animate([{opacity:0,transform:'translateY(10px)'},{opacity:1,transform:'none'}],{duration:380,easing:'cubic-bezier(.22,1,.36,1)'})}
   else if(a==='theme')swapTh(document.documentElement.dataset.theme==='light'?'dark':'light');
   else if(a==='cadd'){$('#c-n').value='';$('#ov3').hidden=false;$('#c-n').focus()}
@@ -1219,7 +1270,7 @@ $('#gfile').addEventListener('change',e=>{
   fr.readAsDataURL(f);
 });
 let renOld='',renSec='kpi',gdelArm=false;
-const secList=()=>{const ck=[...new Set([...cats().map(c=>'c:'+c.name),...items.map(secOf).filter(k=>k.startsWith('c:'))])];return [['kpi','KPI Market'],['sdm','KPI SDM'],...ck.map(k=>[k,k.slice(2)])]};
+const secList=()=>{const ck=[...new Set([...cats().map(c=>'c:'+c.name),...items.map(secOf).filter(k=>k.startsWith('c:'))])];return [['kpi','KPI Market'],['sdm','KPI SDM'],['prod','KPI Produksi'],...ck.map(k=>[k,k.slice(2)])].filter(([v])=>canSec(v))};
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='g-n')document.querySelector('[data-a="gsave"]').click()});
 let dlgOnlyT=false;
 const hv=()=>location.hash==='#earning'?'earn':location.hash==='#order-progress'?'order':location.hash==='#timeline-team'?'team':'main';
@@ -1647,7 +1698,31 @@ let bootT=Date.now();const bootHide=()=>{const b=document.getElementById('boot')
 setTimeout(()=>{const x=document.getElementById('bootS');if(x)x.textContent='Koneksi lambat, masih mencoba…'},8000);setTimeout(bootHide,25000);
 function setMode(){$('#mode').textContent=sheetOn?'Data tersimpan di Google Sheets dan dibagikan ke tim':col?'Data tersimpan dan bisa dibuka tim yang punya akses':'Data tersimpan di browser ini saja'}
 render();
-const SHEET_URL='https://script.google.com/macros/s/AKfycbzEEy-vFJIeDLW7pDlOl7Sfouy6bT6ZayUpTkSSvnACFLr788ye2FqhwBh7S8KCfPsPAQ/exec';
+function showLogin(){const b=document.getElementById('boot');if(b)b.remove();$('#login').hidden=false;setTimeout(()=>{try{$('#lg-u').focus()}catch(e){}},60)}
+async function srv(body){const r=await fetch(SHEET_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body)});return r.json()}
+$('#lf').addEventListener('submit',async e=>{
+  e.preventDefault();const u=$('#lg-u').value.trim(),p=$('#lg-p').value,er=$('#lg-e'),bt=$('#lg-b');
+  if(!u||!p){er.textContent='Isi username dan password.';return}
+  bt.disabled=true;bt.textContent='Memeriksa…';er.textContent='';
+  try{
+    const j=await srv({act:'login',u,p});
+    if(j.ok&&j.token){let last='';try{last=localStorage.getItem('spica-lastu')||''}catch(x){}if(last&&last!==j.user.u)clearLocal();try{localStorage.setItem('spica-lastu',j.user.u)}catch(x){}AUTH={token:j.token,user:j.user};saveAuth();location.reload();return}
+    er.textContent=j.error==='locked'?'Terlalu banyak percobaan salah. Coba lagi sekitar 10 menit.':j.ok?'Server belum diperbarui ke versi login. Perbarui kode Apps Script dulu.':'Username atau password salah.';
+  }catch(x){er.textContent='Tidak bisa terhubung ke server. Periksa internet lalu coba lagi.'}
+  bt.disabled=false;bt.textContent='Masuk';
+});
+async function changePw(){
+  const o=$('#ac-o').value,n=$('#ac-n').value,n2=$('#ac-n2').value,er=$('#ac-e');er.textContent='';
+  if(!o||!n){er.textContent='Isi password sekarang dan password baru.';return}
+  if(n.length<8){er.textContent='Password baru minimal 8 karakter.';return}
+  if(n!==n2){er.textContent='Ulangi password baru dengan sama persis.';return}
+  try{
+    const j=await srv({act:'chpw',tok:AUTH&&AUTH.token,op_:o,np:n});
+    if(j.error==='auth'){authFail();return}
+    if(j.ok&&j.token){AUTH.token=j.token;saveAuth();$('#ovA').hidden=true;toast('Password diganti');return}
+    er.textContent=j.error==='bad'?'Password sekarang salah.':j.error==='short'?'Password baru minimal 8 karakter.':'Gagal mengganti password.';
+  }catch(x){er.textContent='Tidak bisa terhubung ke server.'}
+}
 function makeSheetDb(url){
   let cache={},subs=[],q=[],busy=false,loaded=false,timer=null,wv=0,poll=null,stopped=false;
   const cm=(a,op,b)=>op==='=='?a===b:op==='>'?a>b:op==='>='?a>=b:op==='<'?a<b:op==='<='?a<=b:op==='!='?a!==b:false;
@@ -1657,9 +1732,9 @@ function makeSheetDb(url){
   async function flush(){
     if(busy||!q.length||stopped)return;busy=true;const ops=q.slice();
     try{
-      const r=await fetch(url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({ops})});
-      const j=await r.json();if(!j.ok)throw new Error(j.error||'gagal');
-      q.splice(0,ops.length);
+      const r=await fetch(url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({act:'push',tok:AUTH&&AUTH.token,ops})});
+      const j=await r.json();if(j.error==='auth'){authFail();return}if(!j.ok)throw new Error(j.error||'gagal');
+      q.splice(0,ops.length);if(j.denied)toast('Sebagian perubahan ditolak: kamu tidak punya akses ke bagian itu');
     }catch(e){toast('Gagal menyimpan ke spreadsheet, mencoba lagi…');busy=false;timer=setTimeout(flush,5000);return}
     busy=false;if(q.length)flush();
   }
@@ -1667,7 +1742,8 @@ function makeSheetDb(url){
   async function pull(){
     if(busy||q.length||stopped)return;const v0=wv;
     try{
-      const r=await fetch(url+'?t='+Date.now());const j=await r.json();if(!j.ok)throw new Error(j.error||'gagal');
+      const r=await fetch(url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({act:'pull',tok:AUTH&&AUTH.token})});const j=await r.json();if(j.error==='auth'){authFail();return}if(!j.ok)throw new Error(j.error||'gagal');
+      if(j.user&&AUTH&&JSON.stringify(j.user)!==JSON.stringify(AUTH.user)){AUTH.user=j.user;saveAuth();setTimeout(()=>{if(typeof render==='function')render()},0)}
       if(busy||q.length||wv!==v0)return;
       const first=!loaded;loaded=true;const ch=[];const nc={};
       new Set([...Object.keys(cache),...Object.keys(j.cols||{})]).forEach(n=>{const nv=(j.cols||{})[n]||{};if(first||JSON.stringify(nv)!==JSON.stringify(cache[n]||{}))ch.push(n);nc[n]=nv});
@@ -1720,10 +1796,11 @@ async function migrateToSheet(sdb,p){
     p.then(connect).catch(()=>{});
   };
   if(!SHEET_URL){legacy();bootHide();return}
+  if(!AUTH){showLogin();return}
   $('#mode').textContent='Menyambungkan ke spreadsheet…';
   const sdb=makeSheetDb(SHEET_URL);
   Promise.race([sdb.ready,new Promise((_,r)=>setTimeout(()=>r(new Error('timeout')),15000))]).then(async()=>{
-    await migrateToSheet(sdb,p);
+    if(isAdm())await migrateToSheet(sdb,p);
     dbh=sdb;col=sdb.collection('items');sheetOn=true;setMode();subscribe();bootHide();
   }).catch(()=>{sdb.stop();toast('Spreadsheet tidak terjangkau, memakai penyimpanan lokal');legacy();bootHide()});
 })();
